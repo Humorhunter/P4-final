@@ -164,7 +164,22 @@ cd /home/huangyt24/p4-final/cubic
 
 控制器会加载 `simple_forward.conf`、启用 9/0–9/2 并下发静态路由、网关信息和主机 MAC。它当前设计为前台常驻程序；保持 tmux/SSH 会话运行。若端口配置或程序失败，先读取完整错误并确认进程状态，不要直接再启动第二份。
 
-在 `bf_switchd` 尚未启动时直接运行 `bfshell` 曾返回 `connect: Connection refused`，这是没有运行中的 switchd 时的现象。SDE 配置中的 driver shell 被禁用；需要读取端口信息时，应先按平台/SDE 现状选择正确的管理接口，不要为查询而重启已有控制器。
+在 `bf_switchd` 尚未启动时直接运行 `bfshell` 曾返回 `connect: Connection refused`，这是没有运行中的 switchd 时的现象。SDE 配置中的 driver shell 被禁用；不要为查询而重启已有控制器。当前已验证可通过 BFRT gRPC 只读查询运行中的 `simple_forward` pipeline。
+
+### BFRT 只读查询与队列映射
+
+交换机本机 `127.0.0.1:50052` 提供 BFRT gRPC。root 管理 shell 可使用 SDE Python client，连接后读取 pipeline 名称并绑定现有 `simple_forward`；绑定现有 pipeline 只用于访问表，不要调用 pipeline 重载或设置接口。每个新 client 使用唯一 `client_id`。不要在运行控制器的 tmux window 0 中执行管理命令。
+
+已验证的表及数据：
+
+- `$PORT` 和 `$PORT_STAT` 以 `$DEV_PORT` 为键；`$PORT` 可读出端口名称、速率和 up 状态，`$PORT_STAT` 可读累计收发帧/字节数。
+- `tf1.tm.port.cfg` 以 `dev_port` 为键，可读出 `pg_id`、`pg_port_nr`、队列数及 ingress→egress queue 映射。
+- `tf1.tm.queue.map` 和 `tf1.tm.counter.queue` 以 `(pg_id, pg_queue)` 为键。队列表读取必须使用对应 pipe 的 `gc.Target(device_id=0, pipe_id=1)`；默认 target 会查错 pipe，返回找不到表项。
+- 当前端口映射为：9/0 (`dev_port=132`) → `pg_id=1`, `pg_port_nr=0`, queues 0–7；9/1 (`133`) → `pg_id=1`, `pg_port_nr=1`, queues 8–15；9/2 (`134`) → `pg_id=1`, `pg_port_nr=2`, queues 16–23。9/2 的队列号 0–7 对应 `(pg_id=1, pg_queue=16–23)`。
+- 9/2 状态为 10G、up。现有端口 shaper 的 `max_rate=10003999`、`max_burst_size=9216`，但 `tf1.tm.port.sched_cfg.max_rate_enable=False`；队列 shaper 也未启用。SDE `traffic_mgr_sch_intf.h` 说明非 PPS 的 shaper rate 单位是 kbps、burst 单位是 bytes。因此现有值约为 10 Gbit/s 的默认速率，不代表已限速。
+- 当前队列计数是历史累计值：9/2 的 queue 0 (`pg_queue=16`) 曾记录 521 drops 和 24,264 cells watermark，其余 queue 1–7 当前显示为零。端口累计计数同样不是某次 iperf 的增量；每轮实验需在流量前后采样并计算差值。
+
+BFRT 的表/计数器查询本身是只读的。2026-11-28 已按用户确认的 5000 Mbps 目标将 9/2 出口整形设为启用；硬件回读为 `max_rate=5001999` kbps（约 5.002 Gbit/s）、burst 9216 bytes。修改前保存的原值为整形关闭、rate 10003999 kbps、burst 9216 bytes、provisioning `UPPER`；若需恢复原状态，应恢复这些值并关闭 `max_rate_enable`。目前保留 5 Gbit/s 整形供后续实验使用。
 
 ### 当前转发表配置
 
@@ -247,6 +262,19 @@ ss -ltnp | grep ':520' || echo 'iperf listeners stopped'
 
 重复值是每个发送端顺序执行五次 10 秒单流测试所得；9/1 的波动较大，应视为初始重复性检查。并发结果和此前初测仍为单轮，所有测量都不足以得出公平性、队列控制或算法优劣结论。当前没有保存交换机队列占用和端口计数器时间序列。
 
+### 5 Gbit/s 共享出口 smoke check
+
+在 9/2 (`dev_port=134`) 启用 port shaper 后，分别运行一次 10 秒 CUBIC 单流和两发送端并发测试。BFRT API 的非 PPS rate 单位是 kbps；请求 5000000 后，硬件回读为 5001999 kbps。原配置是 `max_rate_enable=False`、`max_rate=10003999`、`max_burst_size=9216`；当前 `max_rate_enable=True`，burst 保持 9216 bytes。
+
+| 场景 | 9/0→9/2 | 9/1→9/2 | 合计 |
+| --- | ---: | ---: | ---: |
+| 单流 10 秒 | 4.71 Gbit/s，97 retransmits | — | 4.71 Gbit/s |
+| 两流并发 10 秒 | 2.41 Gbit/s，107 retransmits | 2.30 Gbit/s，72 retransmits | 4.71 Gbit/s |
+
+端口和队列计数是硬件累计值，因此用每轮开始前/结束后的差值记录；9/2 发出字节计数单流增加 6,172,215,615 bytes，并发增加 6,176,000,352 bytes。9/2 queue 0 (`pg_id=1`, `pg_queue=16`) 的累计丢包数单流从 521 到 618（增加 97），并发从 618 到 797（增加 179）；TCP 使用的队列是 queue 0。该队列的 `watermark_cells` 在这些采样点均为历史值 24,264，测试结束时 `usage_cells=0`；queue 1–7 的计数为零。未采集队列占用时间序列，不能把历史 watermark 当作本轮峰值。
+
+iperf 有效吞吐低于 wire-rate shaper 值，两个流合计接近 5 Gbit/s；端口 TX 字节增量也与约 5 Gbit/s 出口上限一致。这验证了共享出口整形实际生效，但每个场景只测了一次 10 秒，尚非重复性或公平性结论。完整计数器起止值见 `cubic/CUBIC_BASELINE_2026-11-28.md`。测试后两个 iperf3 server 监听端口均停止，临时 pidfiles 已由 daemon 清理；原 `./contrl_test` 仍在 PID 9975 运行，未重启。
+
 ## 7. Git 与发布
 
 仓库位于 switch 主机的 `/home/huangyt24/p4-final`，Git 管理整个项目；`cubic/` 是一个模块目录。不要在原有 `~/p4-coding-template` 上重置或覆盖文件。
@@ -279,14 +307,14 @@ git push -u origin main
 
 按计划书要求，仍需：
 
-1. **定义和核验可控瓶颈带宽。** 当前两个并发流的总吞吐约 9.46 Gbit/s，接近端口线速；尚未配置/验证出口整形值 `B`，也未用端口 counters 明确记录链路速率和实际瓶颈位置。研究测试应固定一个低于主机可持续发包能力的受控 `B`。
-2. **采集交换机队列和端口数据。** 增加队列深度、峰值、丢包、端口 TX/RX 等时间序列，并核实 SDE 队列单位、测量位置和采样时刻。
+1. **定义和核验可控瓶颈带宽。** 已将 9/2 配置为约 5.002 Gbit/s 的共享出口并验证：单流 4.71 Gbit/s、两流合计 4.71 Gbit/s，端口 TX 计数增量与限速相符。仍需对每种算法/工作负载重复测量并固定该参数。
+2. **采集交换机队列和端口数据。** 已确认端口/队列映射并成功读取队列丢包、水位与端口字节累计计数，完成两轮前后差值采样；仍需为正式实验增加队列占用和端口 TX/RX 时间序列。
 3. **实现并验证 ECN/DCTCP。** 当前 P4 程序没有基于出口队列的 CE 标记；尚未配置 Linux ECN/DCTCP，也没有通过抓包验证 CE、ECE 和 TCP ECN 协商。
 4. **实现 HPCC 闭环。** 尚无 DATA/ACK 用户态协议、INT 采集与回显、发送端负载估计、窗口控制、pacing、超时和恢复逻辑。
 5. **完成采样策略和工作负载实验。** Full INT、固定 `N={1,2,4,8,16}`、反馈超时触发策略，以及长流、短流、流加入/退出和 incast 场景尚未实现或运行。
 6. **建立可复现实验记录。** 当前基线仅一次短测；计划要求每种配置至少重复五次、短流累计不少于 1000 条，并记录 FCT p50/p95/p99、队列、重传、公平指数、遥测开销和反馈间隔。还需脚本化端点 IP/路由、构建、启动、采集和结果归档。
 
-因此结论是：**基础转发环境和 CUBIC smoke baseline 已完成；受控瓶颈、DCTCP/ECN、HPCC/INT、队列遥测与统计实验仍未完成。** 本拓扑是项目计划中的单交换机研究测试床，不需要为了满足该计划额外扩展成多交换机 Clos 网络。
+因此结论是：**基础转发环境、CUBIC 基线和约 5 Gbit/s 受控瓶颈 smoke check 已完成；DCTCP/ECN、HPCC/INT、连续队列遥测与正式统计实验仍未完成。** 本拓扑是项目计划中的单交换机研究测试床，不需要为了满足该计划额外扩展成多交换机 Clos 网络。
 
 ## 9. 当前已知注意事项
 

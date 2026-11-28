@@ -75,13 +75,49 @@ Two 10-second clients ran concurrently to the receiver, using ports 5201 and
 
 The two temporary `iperf3` server processes were stopped after the test.
 
+## Controlled 5 Gbit/s egress-shaper check
+
+The shared receiver port 9/2 (`dev_port=134`) is a 10G port. The SDE
+Traffic Manager API specifies non-PPS shaping rates in kbps and burst sizes in
+bytes. Before this check, port shaping was disabled with `max_rate=10003999`,
+`max_burst_size=9216`, and `provisioning=UPPER`. The requested rate was
+5000000 kbps; hardware readback normalized it to 5001999 kbps (about
+5.002 Gbit/s). Shaping was then enabled, leaving the burst size unchanged.
+The 5G shaper remains enabled for subsequent experiments.
+
+One 10-second CUBIC flow from 9/0 to 9/2 achieved 4.71 Gbit/s with 97
+retransmits. Two simultaneous 10-second flows achieved:
+
+| Flow | Sender bitrate | Retransmits |
+| --- | ---: | ---: |
+| 9/0 → 9/2, port 5201 | 2.41 Gbit/s | 107 |
+| 9/1 → 9/2, port 5202 | 2.30 Gbit/s | 72 |
+| Aggregate | 4.71 Gbit/s | 179 |
+
+BFRT port and queue counters are cumulative; these are deltas between
+snapshots surrounding each test. The egress port's `$OctetsTransmittedTotal`
+and queue 0 (`pg_id=1`, `pg_queue=16`) drop counter were:
+
+| Test | Port 9/2 TX bytes before → after | TX-byte delta | Queue 0 drops before → after | Drop delta |
+| --- | ---: | ---: | ---: | ---: |
+| Single 9/0 flow | 280,659,076,880 → 286,831,292,495 | 6,172,215,615 | 521 → 618 | 97 |
+| Two concurrent flows | 286,831,292,495 → 293,007,292,847 | 6,176,000,352 | 618 → 797 | 179 |
+
+The traffic mapped to queue 0; queue 1–7 counters remained zero. The queue's
+24,264-cell watermark was already present before these tests and did not
+increase; post-test current usage was zero. Treat this as a first shaper and
+counter smoke check, not a time-series measurement or a repeated fairness
+result. Both temporary iperf3 listeners were stopped after testing; the
+controller (`./contrl_test`, PID 9975) remained running.
+
 ## Notes
 
-The initial single-flow and simultaneous-flow measurements above are single
-runs; the dedicated single-flow repeat now has five runs per sender. Switch
-port counters and queue occupancy were not collected, so the results establish
-basic CUBIC throughput and provide an initial repeatability check, not a
-controlled congestion-control comparison.
+The unshaped baseline and the controlled-shaper checks are separate
+experiments. The initial unshaped single-flow and simultaneous-flow
+measurements above are single runs; the dedicated unshaped single-flow repeat
+has five runs per sender. The controlled-shaper measurements are one run per
+scenario. They establish that the 5 Gbit/s output cap and cumulative counter
+sampling work, not a controlled congestion-control comparison.
 
 The temporary foreground iperf3 server on port 5201 was stopped after the
 repeats; `ss -ltnp | grep ':5201'` found no remaining listener.
