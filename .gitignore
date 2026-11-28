@@ -1,0 +1,6 @@
+/cubic/contrl
+/cubic/contrl_test
+/cubic/bf_drivers.log*
+/cubic/zlog-cfg-cur
+/cubic/build/
+**/*.o

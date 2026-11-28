@@ -1,0 +1,296 @@
+# P4-104 操作手册与基础环境评估
+
+最后核对：2026-11-28
+
+本文记录当前 P4-104 上的 CUBIC 基线拓扑、浏览器端口终端操作、本机 tmux/SSH 使用、P4 构建和加载流程、验证命令、已知问题及后续实验工作。它不包含任何密码、私钥或令牌。
+
+## 1. 当前项目与运行状态
+
+- 远端项目根目录：`/home/huangyt24/p4-final`
+- 当前实验模块：`cubic/`
+- 交换机：P4-104，Tofino SDE 9.13.0
+- 数据面：两个发送端（9/0、9/1）经 Tofino 转发到一个接收端（9/2）
+- 当前 P4 程序：`simple_forward`
+- CUBIC 由 Linux TCP 栈提供；本项目当前没有重新实现 CUBIC 算法。
+- `root@switch` 的本机 tmux `p4` 会话正在前台运行 `./contrl_test`。该控制器初始化 switchd、启用端口并下发表项后进入接收循环。后续会话开始操作前先检查它是否仍运行；不要重复启动第二个控制器，也不要在未计划停机时按 Ctrl+C。
+- 本次端点地址、子网路由由 `ip` 命令临时加入，容器或主机重启后需要重新确认/配置。
+
+## 2. P4 平台与浏览器 Port Terminal
+
+P4 Web Server 的首页是 `https://lab.cs.tsinghua.edu.cn/p4/`。P4-104 当前三个已占用端口页的对应关系：
+
+| 浏览器页路径 | 页面标题 | 容器主机名 | 交换机前面板端口 | VLAN |
+| --- | --- | --- | --- | --- |
+| `/p4/terminal/4/1` | Switch 4 - Port 1 | `P4-104-9/0` | 9/0 | 1401 |
+| `/p4/terminal/4/2` | Switch 4 - Port 2 | `P4-104-9/1` | 9/1 | 1402 |
+| `/p4/terminal/4/3` | Switch 4 - Port 3 | `P4-104-9/2` | 9/2 | 1403 |
+
+### Agent 浏览器操作
+
+在当前会话共享了对应页面后：
+
+1. 用 `readPage(pageId)` 读取终端文本；不需要截图来检查命令输出。
+2. 用 `typeInPage({pageId, text: "命令", submit: true})` 向终端输入并执行命令。
+3. 有时终端命令执行结果不会出现在同一次工具返回中；再调用一次 `readPage(pageId)` 查看最终输出。
+4. Ctrl+C 等按键用 `typeInPage({pageId, key: "Control+c"})`。只在有意停止前台进程时使用。
+
+共享页面的 `pageId` 每个会话可能不同，应以当前会话提供的页面清单为准，不要把历史 ID 当成永久 ID。相同 URL 可能有重复的可见/隐藏标签页；如果读到的内容与用户当前终端不一致，确认页面标题和主机名，优先使用当前共享的正确页面。
+
+### Port Terminal 注意事项
+
+- 端口容器终端以 root 运行，通常不需要 `sudo`。
+- 当前 `eth0` 同时有平台管理地址 `192.168.104.x/24` 和实验数据面地址。只添加实验地址，不要删掉管理地址，以免失去终端管理连接。
+- `Back (keep container)` 用于离开页面但保留容器；不要误点 `Delete`。
+- `ip addr add` 和 `ip route add` 是运行时配置。容器被删除或重建后不会自动恢复。
+- P4 Web Server 首页中的端口分配状态用于确认容器归属；不要申请/删除端口，除非实验计划明确要求。
+
+## 3. Switch SSH 与本机 tmux
+
+### SSH 登录
+
+P4-104 主机的 SSH 地址：
+
+```sh
+ssh -p 20004 huangyt24@166.111.238.181
+```
+
+当前执行环境的 SSH key 已能以 `huangyt24` 登录；通常不需要输入 SSH 密码。SDE 位于 `/root/bf-sde-9.13.0`，访问 root 所有的 SDE 文件或加载硬件时需要 root 权限。
+
+`sudo -A` 是给非交互命令使用的 askpass 模式；它要求远端配置 `SUDO_ASKPASS` 指向可执行程序。`askpass` 本身不是 shell 命令。在远端没有 askpass helper 时，SSH 自动化中的 `sudo -A` 会失败。交互 SSH shell 中的 `sudo -i` 是另一种方式。不要把密码粘贴到聊天、脚本、命令参数、日志或仓库；需要提权时让用户在受控交互终端中输入。
+
+### 本机 tmux 操作
+
+当前本机 tmux 会话名为 `p4`，其中连接着 `root@switch`。先检查会话和 pane，再输入命令：
+
+```sh
+tmux ls
+tmux list-panes -a -F '#S:#I.#P #{pane_current_command} #{pane_current_path} #{pane_title}'
+tmux capture-pane -pt p4 -S -40
+```
+
+向空闲的交互 pane 发送一条命令并读取输出：
+
+```sh
+tmux send-keys -t p4:0.0 'pwd; hostname' Enter
+sleep 1
+tmux capture-pane -pt p4 -S -40
+```
+
+`send-keys` 会立即在指定 pane 执行命令，使用前确认目标确实是预期的 `root@switch` shell。不要向 `send-keys` 传密码或其他秘密。
+
+当前 `p4:0.0` 正被长期运行的 `./contrl_test` 占用，不是空闲 shell。不要向它发送普通命令或 Ctrl+C。需要另一个管理 shell 时，在本机新 tmux window 中重新 SSH 登录；如果需要 sudo，让操作者在交互终端的提示中输入。
+
+## 4. 三端数据面地址与路由
+
+地址和主机 MAC：
+
+| 前面板端口 | 数据面地址 | 主机 MAC | 本端网关 |
+| --- | --- | --- | --- |
+| 9/0 | `192.168.1.2/24` | `02:00:00:03:00:01` | `192.168.1.1` |
+| 9/1 | `192.168.2.2/24` | `02:00:00:03:00:02` | `192.168.2.1` |
+| 9/2 | `192.168.3.2/24` | `02:00:00:03:00:03` | `192.168.3.1` |
+
+在每个对应的 Port Terminal 中添加 secondary IP：
+
+```sh
+# 9/0
+ip addr add 192.168.1.2/24 dev eth0
+
+# 9/1
+ip addr add 192.168.2.2/24 dev eth0
+
+# 9/2
+ip addr add 192.168.3.2/24 dev eth0
+```
+
+如提示地址已存在，先用 `ip -br addr show eth0` 检查，不要重复添加或删除已有地址。
+
+当前用显式子网路由保留原管理路由和默认路由：
+
+```sh
+# 9/0
+ip route add 192.168.2.0/24 via 192.168.1.1 dev eth0
+ip route add 192.168.3.0/24 via 192.168.1.1 dev eth0
+
+# 9/1
+ip route add 192.168.1.0/24 via 192.168.2.1 dev eth0
+ip route add 192.168.3.0/24 via 192.168.2.1 dev eth0
+
+# 9/2
+ip route add 192.168.1.0/24 via 192.168.3.1 dev eth0
+ip route add 192.168.2.0/24 via 192.168.3.1 dev eth0
+```
+
+验证地址和路由：
+
+```sh
+ip -br addr show eth0
+ip route
+```
+
+不要为了实验直接替换默认路由；管理地址是进入容器的控制路径。网关 IP 本身不一定回应 ICMP echo；验证标准是不同数据面端点之间的 ICMP 报文能够经 P4 转发并返回。
+
+## 5. 构建与加载 P4 程序
+
+在 `root@switch` shell 中：
+
+```sh
+source ~/bf-sde-9.13.0/set_sde.bash
+cd /home/huangyt24/p4-final/cubic
+make switch-p4 ctrl-test
+```
+
+这会调用 SDE 的 `p4_build.sh` 构建 `switch/simple_forward.p4`，并用 SDE 库编译 C 控制器 `contrl_test`。构建本身不启动控制器。生成的 `cubic/contrl_test` 已被 `.gitignore` 忽略。
+
+启动前先确认没有其他控制器/switchd 正在运行，避免重复初始化硬件：
+
+```sh
+pgrep -af 'bf_switchd|contrl_test' || true
+```
+
+只有确认没有旧实例后，才在 root shell 中执行一次：
+
+```sh
+cd /home/huangyt24/p4-final/cubic
+./contrl_test
+```
+
+成功启动时应看到：
+
+- `bf_switchd is initialized correctly!`
+- `Port 9/0 is enabled successfully!`、`9/1`、`9/2`
+- `ti_forward`、`ti_get_port_info`、`ti_ipv4_lpm`、`ti_set_dst_mac` 均显示 programmed successfully
+- 最后进入 `upload channel created` 后的接收循环，不再返回 shell prompt
+
+控制器会加载 `simple_forward.conf`、启用 9/0–9/2 并下发静态路由、网关信息和主机 MAC。它当前设计为前台常驻程序；保持 tmux/SSH 会话运行。若端口配置或程序失败，先读取完整错误并确认进程状态，不要直接再启动第二份。
+
+在 `bf_switchd` 尚未启动时直接运行 `bfshell` 曾返回 `connect: Connection refused`，这是没有运行中的 switchd 时的现象。SDE 配置中的 driver shell 被禁用；需要读取端口信息时，应先按平台/SDE 现状选择正确的管理接口，不要为查询而重启已有控制器。
+
+### 当前转发表配置
+
+`cubic/ctrl/switch_config.h` 中配置：
+
+- 9/0、9/1、9/2，预期设备端口编号 132、133、134；
+- `192.168.1.0/24`、`192.168.2.0/24`、`192.168.3.0/24` 分别转发到 132、133、134；
+- 网关 IP 为每个子网的 `.1`，网关 MAC 依次为 `8C:1F:64:69:1F:01`、`...:02`、`...:03`；
+- 主机目的 IP 到三个端点 MAC 的静态映射。
+
+其中 9/0→132、9/1→133 有先前平台记录支撑；9/2→134 按连续编号配置。本次三端互 ping 成功，验证了实际转发路径可工作。控制器的 `ti_forward` 二层兜底表仍只列出 132↔133；当前测试的 IPv4 路由走 `ti_ipv4_lpm`，不要据此推断非 IPv4 三端流量已验证。
+
+## 6. 连通性与 CUBIC / iperf3 测试
+
+先在各端检查：
+
+```sh
+sysctl -n net.ipv4.tcp_congestion_control
+command -v iperf3
+```
+
+当前三个端点均报告 `cubic`，并有 `/usr/bin/iperf3`。
+
+### 单发送端基线
+
+在 9/2 接收端前台启动：
+
+```sh
+iperf3 -s -B 192.168.3.2
+```
+
+在 9/0 或 9/1 发送端绑定数据面源地址运行：
+
+```sh
+# 9/0
+iperf3 -c 192.168.3.2 -B 192.168.1.2 -t 10 -i 1
+
+# 9/1
+iperf3 -c 192.168.3.2 -B 192.168.2.2 -t 10 -i 1
+```
+
+完成后在接收端按 Ctrl+C 停止前台服务器。绑定数据面地址很重要，避免误把管理网络流量当成实验结果。
+
+### 两发送端并发
+
+为了避免同一个 iperf3 server 版本对并发测试的限制，可在接收端使用两个端口分别启动 daemon：
+
+```sh
+iperf3 -s -B 192.168.3.2 -p 5201 -D --pidfile /tmp/iperf3-5201.pid
+iperf3 -s -B 192.168.3.2 -p 5202 -D --pidfile /tmp/iperf3-5202.pid
+```
+
+同时从两个发送端运行：
+
+```sh
+# 9/0
+iperf3 -c 192.168.3.2 -B 192.168.1.2 -p 5201 -t 10 -i 1
+
+# 9/1
+iperf3 -c 192.168.3.2 -B 192.168.2.2 -p 5202 -t 10 -i 1
+```
+
+测完后检查对应 listener/PID，再用 `kill <具体PID>` 逐个停止并删除这两个明确的 pidfile；不要用 `pkill`/`killall` 或模糊匹配杀进程。运行时验证监听器已停止：
+
+```sh
+ss -ltnp | grep ':520' || echo 'iperf listeners stopped'
+```
+
+### 已验证结果（初测）
+
+完整记录见 `cubic/CUBIC_BASELINE_2026-11-28.md`。
+
+- 9/0→9/2 单流，10 秒：9.25 Gbit/s。
+- 9/1→9/2 单流，10 秒：9.26 Gbit/s。
+- 两发送端同时传输：9/0 为 4.08 Gbit/s（244 retransmits），9/1 为 5.38 Gbit/s（277 retransmits），合计约 9.46 Gbit/s。
+- 三端互相 ping：本次每个方向 2/2 成功、0% 丢包。
+- 两个临时 iperf3 server daemon 已停止；没有遗留在 5201/5202 上的监听器。
+
+以上各吞吐值是短时单轮测量，只能证明路径和基本负载可运行，不足以得出公平性、队列控制或算法优劣结论。当前没有保存交换机队列占用和端口计数器时间序列。
+
+## 7. Git 与发布
+
+仓库位于 switch 主机的 `/home/huangyt24/p4-final`，Git 管理整个项目；`cubic/` 是一个模块目录。不要在原有 `~/p4-coding-template` 上重置或覆盖文件。
+
+初始仓库曾没有任何 commit，文件暂存在 index 中；构建产物 `cubic/contrl_test` 被忽略。推送前确保：
+
+1. 所需源代码、说明和测量记录均已 `git add`。
+2. 设置合理的本地 commit author；优先使用 GitHub 设置页提供的 noreply 地址，不要把私人密码、私钥或令牌写进配置文件或仓库。
+3. `origin` 指向 `git@github.com:Humorhunter/P4-final.git`，分支为 `main`。
+4. 初始提交后再推送：
+
+```sh
+git remote add origin git@github.com:Humorhunter/P4-final.git
+git branch -M main
+git add -A
+git diff --cached --check
+git commit -m "Initialize P4 CUBIC baseline"
+git push -u origin main
+```
+
+若 `origin` 已存在，先检查其 URL，不要重复添加或覆盖未知 remote。若目标仓库已经有提交，先评估历史关系，禁止用 force push 覆盖。
+
+## 8. “基础数据中心环境”完成度评估
+
+### 已完成：可运行的基础拓扑与 CUBIC 数据面基线
+
+项目计划采用单台 Tofino、至少两个独立入口、一个共享出口的单瓶颈场景。本次已建立 9/0、9/1 两个发送端到 9/2 接收端的三端拓扑；P4 IPv4 转发/静态 MAC 表已加载，回程路由可用，双向 ping 与绑定数据面地址的 CUBIC/iperf3 均成功。因此，**如果“基础环境”指最小可运行的两进一出测试床，可以认为已完成**。
+
+### 尚未完成：可用于项目研究结论的完整实验环境
+
+按计划书要求，仍需：
+
+1. **定义和核验可控瓶颈带宽。** 当前两个并发流的总吞吐约 9.46 Gbit/s，接近端口线速；尚未配置/验证出口整形值 `B`，也未用端口 counters 明确记录链路速率和实际瓶颈位置。研究测试应固定一个低于主机可持续发包能力的受控 `B`。
+2. **采集交换机队列和端口数据。** 增加队列深度、峰值、丢包、端口 TX/RX 等时间序列，并核实 SDE 队列单位、测量位置和采样时刻。
+3. **实现并验证 ECN/DCTCP。** 当前 P4 程序没有基于出口队列的 CE 标记；尚未配置 Linux ECN/DCTCP，也没有通过抓包验证 CE、ECE 和 TCP ECN 协商。
+4. **实现 HPCC 闭环。** 尚无 DATA/ACK 用户态协议、INT 采集与回显、发送端负载估计、窗口控制、pacing、超时和恢复逻辑。
+5. **完成采样策略和工作负载实验。** Full INT、固定 `N={1,2,4,8,16}`、反馈超时触发策略，以及长流、短流、流加入/退出和 incast 场景尚未实现或运行。
+6. **建立可复现实验记录。** 当前基线仅一次短测；计划要求每种配置至少重复五次、短流累计不少于 1000 条，并记录 FCT p50/p95/p99、队列、重传、公平指数、遥测开销和反馈间隔。还需脚本化端点 IP/路由、构建、启动、采集和结果归档。
+
+因此结论是：**基础转发环境和 CUBIC smoke baseline 已完成；受控瓶颈、DCTCP/ECN、HPCC/INT、队列遥测与统计实验仍未完成。** 本拓扑是项目计划中的单交换机研究测试床，不需要为了满足该计划额外扩展成多交换机 Clos 网络。
+
+## 9. 当前已知注意事项
+
+- C 控制器使用 SDE 9.13.0 编译成功，但 `bf_rt_table_from_name_get` 的表句柄参数有 `-Wincompatible-pointer-types` 告警；运行时本次成功初始化并写入所有表。修复前需核对 SDE 头文件签名并做回归测试。
+- 网关 `.1` 地址不回应 ping 不等同于转发失败；应以不同子网端点互通、抓包和硬件 counters 综合验证。
+- `simple_forward` 当前静态 MAC 表只含三台主机，添加新端点或更改 MAC/IP 后必须同步修改并重建控制器/流水线。
+- `ip addr add` 与 `ip route add` 不持久；容器重启后要重新配置。
+- CUBIC 吞吐受主机、TCP 栈、SDE/端口配置及平台共享负载影响；比较算法时必须固定拓扑、瓶颈速率、测试时长和负载，并重复测量。
+- 所有密码、私钥和 token 只允许通过安全交互方式输入；不要复制到聊天、tmux 命令、文档或 Git。
