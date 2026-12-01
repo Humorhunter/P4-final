@@ -3,4 +3,8 @@
 /cubic/bf_drivers.log*
 /cubic/zlog-cfg-cur
 /cubic/build/
+/hpcc/hpcc_ctrl
+/hpcc/bf_drivers.log*
+/hpcc/zlog-cfg-cur
+/hpcc/build/
 **/*.o

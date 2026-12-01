@@ -2,6 +2,8 @@
 
 最后核对：2026-11-28
 
+> 当前 P4-101 的实际工作入口、root tmux 操作和 Git 工作区分工以第 10 节为准；前文 P4-104 路径和账号仅作历史记录。
+
 本文记录当前 P4-104 上的 CUBIC 基线拓扑、浏览器端口终端操作、本机 tmux/SSH 使用、P4 构建和加载流程、验证命令、已知问题及后续实验工作。它不包含任何密码、私钥或令牌。
 
 ## 1. 当前项目与运行状态
@@ -324,3 +326,51 @@ git push -u origin main
 - `ip addr add` 与 `ip route add` 不持久；容器重启后要重新配置。
 - CUBIC 吞吐受主机、TCP 栈、SDE/端口配置及平台共享负载影响；比较算法时必须固定拓扑、瓶颈速率、测试时长和负载，并重复测量。
 - 所有密码、私钥和 token 只允许通过安全交互方式输入；不要复制到聊天、tmux 命令、文档或 Git。
+
+## 10. P4-101 当前操作流程与工作区分工
+
+本节是当前 P4-101 操作入口的权威说明；前文 P4-104、旧账号和 Host Port Terminal 信息是历史记录。当前阶段使用 switch root terminal，不使用暂不可用的 Host/Port terminal。
+
+### 工作区
+
+- **活动开发/编译目录：** `/home/cx-li23/p4-final`。在 switch root tmux 中操作；本轮 HPCC 模块是 `hpcc/`，与 `cubic/` 分开。
+- **Git 版本库：** `/home/hyt24/P4-final`，当前仓库根目录，remote 为 `git@github.com:Humorhunter/P4-final.git`。先检查 `git status --short --branch`，只同步经过核验的源码和文档；不要覆盖未知修改，不要 force push。
+- `hyt24` SSH 会话不拥有 `/home/cx-li23/p4-final`，不能直接在那里写入。实际开发用已打开的 switch root tmux；不在本机旧快照上继续开发，临时传输副本在同步完成后清理。
+- 不访问 Host 的网页 Port Terminal，除非之后重新明确开放并安排 Host 验证。
+
+### 操作 root tmux
+
+先在本机检查 tmux 会话、窗口和 pane；窗口编号可能改变，必须根据当前目录和提示符确认目标 pane：
+
+```sh
+tmux ls
+tmux list-panes -a -F '#S:#I.#P #{pane_current_command} #{pane_current_path} #{pane_title}'
+tmux capture-pane -pt '0:1.0' -S -60
+```
+
+使用 `tmux send-keys -t '<session>:<window>.<pane>' '<command>' C-m` 前，先 capture-pane 确认该 pane 是 switch root shell 且位于预期目录。不要向控制器前台 pane 输入 shell 命令，也不要随手发送 Ctrl+C。执行后再次 capture-pane 检查完整结果。
+
+### HPCC 编译与运行边界
+
+在确认过的 root pane 中执行：
+
+```sh
+cd /home/cx-li23/p4-final/hpcc
+make switch-p4 ctrl-test
+```
+
+以上只编译 P4 和控制器；`switch-p4` 产物在 SDE build tree，不会自动加载，`ctrl-test` 只生成 `hpcc_ctrl`、不会运行。加载前必须再次核验 `pgrep -af 'bf_switchd|contrl_test'`，取得明确授权，并遵循流水线切换/恢复步骤。HPCC shaping 时还必须把 `ti_hpcc_port_capacity` 更新为有效 shaping rate 的 bytes/s；默认值仅为未整形 10 Gbit/s。
+
+本轮确认的 DATA/ACK 与 INT 字段见 `docs/HPCC_WIRE_FORMAT.md`。P4-101 的 root tmux 工作目录、编译结果及是否加载都要在 handoff 中记录；Host 收发、checksum 抓包、真实队列遥测和 HPCC 算法闭环未验证前，不称为硬件 HPCC 测试完成。
+
+### 同步到 Git 工作区
+
+先检查活动目录和 `/home/hyt24/P4-final` 各自状态，再把选定的 `hpcc/`、协议文档及本工作流说明同步到 Git 根目录。同步后检查：
+
+```sh
+git -C /home/hyt24/P4-final status --short --branch
+git -C /home/hyt24/P4-final diff --check
+git -C /home/hyt24/P4-final diff --stat
+```
+
+本轮未明确要求提交或推送时，不自动 commit/push。确认源码已在远端两个指定工作区留存后，才清除临时传输文件和本机 staging 副本；不删除两个项目工作区、SDE build tree 或实验记录。
