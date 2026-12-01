@@ -329,30 +329,31 @@ git push -u origin main
 
 ## 10. P4-101 当前操作流程与工作区分工
 
-本节是当前 P4-101 操作入口的权威说明；前文 P4-104、旧账号和 Host Port Terminal 信息是历史记录。当前阶段使用 switch root terminal，不使用暂不可用的 Host/Port terminal。
+本节是当前 P4-101 操作入口的权威说明。项目工作空间仅有下列两个 switch 目录；所有文件查看、编辑、构建和 Git 操作都通过 tmux 中连接 switch 的 SSH pane 完成。本机仅作 tmux SSH 终端，不作为工作区；禁止在本机创建、编辑、构建或运行项目副本。前文其他本机路径均为历史记录。
 
 ### 工作区
 
-- **活动开发/编译目录：** `/home/cx-li23/p4-final`。在 switch root tmux 中操作；本轮 HPCC 模块是 `hpcc/`，与 `cubic/` 分开。
-- **Git 版本库：** `/home/hyt24/P4-final`，当前仓库根目录，remote 为 `git@github.com:Humorhunter/P4-final.git`。先检查 `git status --short --branch`，只同步经过核验的源码和文档；不要覆盖未知修改，不要 force push。
-- `hyt24` SSH 会话不拥有 `/home/cx-li23/p4-final`，不能直接在那里写入。实际开发用已打开的 switch root tmux；不在本机旧快照上继续开发，临时传输副本在同步完成后清理。
+- **共享活动/编译工作区：** `root@switch:/home/cx-li23/p4-final/`。通过 tmux 内连接 switch 的 SSH pane 访问；源码、构建产物和活动交接记录位于此处。
+- **Git 工作区：** `root@switch:/home/hyt24/P4-final/`。唯一包含 `.git` 的项目工作区；源码版本管理、提交和推送仅在此目录操作，remote 为 `git@github.com:Humorhunter/P4-final.git`。
+- **权限边界：** 需要 root 时由用户在 tmux SSH pane 中执行 `sudo -i` 并提供已授权的 root shell。助手不得执行或尝试 `sudo`，不得索要密码；权限不足时暂停并请用户切换 pane。
+- 不使用本机 clone、worktree 或 staging 目录，不创建第三个项目工作区。需要同步时只在上述两个 switch 目录之间传递经核验的文件；临时传输文件应立即清理。
 - 不访问 Host 的网页 Port Terminal，除非之后重新明确开放并安排 Host 验证。
 
 ### 操作 root tmux
 
-先在本机检查 tmux 会话、窗口和 pane；窗口编号可能改变，必须根据当前目录和提示符确认目标 pane：
+在现有 tmux 会话中检查 SSH pane；窗口编号可能改变，必须根据远端当前目录、提示符和账户确认目标 pane：
 
 ```sh
 tmux ls
 tmux list-panes -a -F '#S:#I.#P #{pane_current_command} #{pane_current_path} #{pane_title}'
-tmux capture-pane -pt '0:1.0' -S -60
+tmux capture-pane -pt '<session>:<window>.<pane>' -S -60
 ```
 
-使用 `tmux send-keys -t '<session>:<window>.<pane>' '<command>' C-m` 前，先 capture-pane 确认该 pane 是 switch root shell 且位于预期目录。不要向控制器前台 pane 输入 shell 命令，也不要随手发送 Ctrl+C。执行后再次 capture-pane 检查完整结果。
+使用 `tmux send-keys -t '<session>:<window>.<pane>' '<command>' C-m` 前，先 capture-pane 确认该 pane 是连接到 switch 的 SSH shell、远端路径属于上述两个工作区之一且权限合适。不得自行运行 `sudo -i`；需要 root 时先让用户切换到 root pane。不要向控制器前台 pane 输入 shell 命令，也不要随手发送 Ctrl+C。执行后再次 capture-pane 检查完整结果。
 
 ### HPCC 编译与运行边界
 
-在确认过的 root pane 中执行：
+确认目标 pane 位于共享活动工作区。若所用命令需要 root，先由用户在该 pane 中完成 `sudo -i`；然后执行：
 
 ```sh
 cd /home/cx-li23/p4-final/hpcc
@@ -365,12 +366,13 @@ make switch-p4 ctrl-test
 
 ### 同步到 Git 工作区
 
-先检查活动目录和 `/home/hyt24/P4-final` 各自状态，再把选定的 `hpcc/`、协议文档及本工作流说明同步到 Git 根目录。同步后检查：
+分别在两个对应的 tmux SSH pane 中检查工作区状态；只将审核过的文件从共享活动目录同步到 Git 工作区，不覆盖未知改动。Git 检查在 `/home/hyt24/P4-final` 的远端 SSH pane 内执行：
 
 ```sh
-git -C /home/hyt24/P4-final status --short --branch
-git -C /home/hyt24/P4-final diff --check
-git -C /home/hyt24/P4-final diff --stat
+cd /home/hyt24/P4-final
+git status --short --branch
+git diff --check
+git diff --stat
 ```
 
-本轮未明确要求提交或推送时，不自动 commit/push。确认源码已在远端两个指定工作区留存后，才清除临时传输文件和本机 staging 副本；不删除两个项目工作区、SDE build tree 或实验记录。
+只有用户明确要求时才 commit/push；禁止 force push。提交前确认只包含预期改动。同步和验证完成后清理 switch 上的临时传输文件；不创建或保留本机 staging 副本，也不删除两个项目工作区、SDE build tree 或实验记录。
