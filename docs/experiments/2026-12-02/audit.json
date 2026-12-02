@@ -1,0 +1,11 @@
+{
+  "hosts": 3,
+  "runs": 200,
+  "cdf_flows": 60000,
+  "all_flows": 60080,
+  "received_match": true,
+  "plan_hashes_match": true,
+  "unique_ids": true,
+  "dctcp_enabled_all": true,
+  "cubic_ecn_count": 0
+}

@@ -1,0 +1,23 @@
+ECN negotiation
+reading from file probe-ecn.pcap, link-type EN10MB (Ethernet), snapshot length 128
+05:34:39.026115 IP 192.168.2.2.37677 > 192.168.3.2.5400: Flags [SEW], seq 2178995667, win 64240, options [mss 1460,sackOK,TS val 1517188536 ecr 0,nop,wscale 7], length 0
+05:34:39.026193 IP 192.168.3.2.5400 > 192.168.2.2.37677: Flags [S.E], seq 567685581, ack 2178995668, win 65160, options [mss 1460,sackOK,TS val 2157485118 ecr 1517188536,nop,wscale 7], length 0
+05:34:39.026447 IP 192.168.1.2.43955 > 192.168.3.2.5400: Flags [SEW], seq 2117861478, win 64240, options [mss 1460,sackOK,TS val 408489535 ecr 0,nop,wscale 7], length 0
+05:34:39.026519 IP 192.168.3.2.5400 > 192.168.1.2.43955: Flags [S.E], seq 1684487704, ack 2117861479, win 65160, options [mss 1460,sackOK,TS val 242317067 ecr 408489535,nop,wscale 7], length 0
+CE packets
+reading from file probe-ecn.pcap, link-type EN10MB (Ethernet), snapshot length 128
+05:34:39.029662 IP (tos 0x3,CE, ttl 63, id 61610, offset 0, flags [DF], proto TCP (6), length 14532)
+    192.168.2.2.55717 > 192.168.3.2.5400: Flags [.], seq 1999536941:1999551421, ack 2400840456, win 502, options [nop,nop,TS val 1517188539 ecr 2157485121], length 14480
+05:34:39.029683 IP (tos 0x3,CE, ttl 63, id 54809, offset 0, flags [DF], proto TCP (6), length 2948)
+    192.168.2.2.49425 > 192.168.3.2.5400: Flags [.], seq 2544073436:2544076332, ack 4228764049, win 502, options [nop,nop,TS val 1517188539 ecr 2157485121], length 2896
+05:34:39.029722 IP (tos 0x3,CE, ttl 63, id 54811, offset 0, flags [DF], proto TCP (6), length 8740)
+    192.168.2.2.49425 > 192.168.3.2.5400: Flags [P.], seq 2896:11584, ack 1, win 502, options [nop,nop,TS val 1517188539 ecr 2157485121], length 8688
+ECE feedback
+reading from file probe-ecn.pcap, link-type EN10MB (Ethernet), snapshot length 128
+05:34:39.029698 IP 192.168.3.2.5400 > 192.168.2.2.49425: Flags [.E], ack 2544076332, win 527, options [nop,nop,TS val 2157485122 ecr 1517188539], length 0
+05:34:39.029735 IP 192.168.3.2.5400 > 192.168.2.2.55717: Flags [.E], ack 1999551421, win 270, options [nop,nop,TS val 2157485122 ecr 1517188539], length 0
+05:34:39.029740 IP 192.168.3.2.5400 > 192.168.2.2.49425: Flags [.E], ack 8689, win 466, options [nop,nop,TS val 2157485122 ecr 1517188539], length 0
+tcpdump: listening on eth0, link-type EN10MB (Ethernet), snapshot length 128 bytes
+20000 packets captured
+20659 packets received by filter
+0 packets dropped by kernel

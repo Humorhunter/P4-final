@@ -1,0 +1,7 @@
+Switch 1 - Port 1 (VLAN 1101)
+DELETE
+0162bf96b1d1c497861e8c4a195625106b5b0ec432efb3d3b2d20de8663f4851  ../matrix-evidence-h1-2026
+-12-02.tgz
+5.1M    ../matrix-evidence-h1-2026-12-02.tgz
+ARCHIVED_RAW_HOST_EVIDENCE
+root@P4-101-9/0:~/p4-final/matrix-2026-12-02$  

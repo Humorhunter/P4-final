@@ -1,0 +1,38 @@
+{
+  "symmetric": {
+    "start_epoch": 1796190716.247836,
+    "end_epoch": 1796192056.5824158,
+    "ports": {
+      "132": {
+        "drop_delta": 20663,
+        "tx_bytes_delta": 5927010402
+      },
+      "133": {
+        "drop_delta": 20660,
+        "tx_bytes_delta": 5704049255
+      },
+      "134": {
+        "drop_delta": 63645,
+        "tx_bytes_delta": 13796671595
+      }
+    }
+  },
+  "asymmetric": {
+    "start_epoch": 1796192091.0436752,
+    "end_epoch": 1796192471.3574843,
+    "ports": {
+      "132": {
+        "drop_delta": 21043,
+        "tx_bytes_delta": 2037946531
+      },
+      "133": {
+        "drop_delta": 11144,
+        "tx_bytes_delta": 2072168323
+      },
+      "134": {
+        "drop_delta": 14107,
+        "tx_bytes_delta": 1906693199
+      }
+    }
+  }
+}

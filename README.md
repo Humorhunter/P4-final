@@ -1,3 +1,5 @@
+> **2026-12-02 最新交接：** [HANDOFF.md](HANDOFF.md)。P4-101 的 [200 轮报告和证据](docs/experiments/2026-12-02/README.md) 已归档；HPCC 尚无主机闭环。旧平台描述按最新交接与 WORKFLOW 第 10 节区分。
+
 # P4 Final Project
 
 This repository is the project root. Project components live in subdirectories.

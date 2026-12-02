@@ -1,0 +1,6 @@
+Switch 1 - Port 2 (VLAN 1102)
+DELETE
+5006c9d757f7a4683015ad4cf0ac8073d134596121ce1ebefacc48eca55e148d  ../matrix-evidence-h2-2026-12-02.tgz
+5.0M    ../matrix-evidence-h2-2026-12-02.tgz
+ARCHIVED_RAW_HOST_EVIDENCE
+root@P4-101-9/1:~/p4-final/matrix-2026-12-02$  

@@ -1,0 +1,47 @@
+usage: host_traffic.py [-h] --plan PLAN --host {h1,h2,h3} --out OUT
+                       [--algorithm {cubic,dctcp}] [--start-at START_AT]
+                       [--timeout TIMEOUT]
+                       {serve,run}
+host_traffic.py: error: outgoing ECN unavailable
+----------------------------------------------------------------------
+Ran 23 tests in 0.256s
+
+OK
+WebSearch_distribution.txt: checksum and CDF verified
+FbHdp_distribution.txt: checksum and CDF verified
+AliStorage2019.txt: checksum and CDF verified
+GoogleRPC2008.txt: checksum and CDF verified
+{
+  "host": "h1",
+  "apply": false,
+  "commands": [
+    [
+      "ip",
+      "addr",
+      "add",
+      "192.168.1.2/24",
+      "dev",
+      "eth0"
+    ],
+    [
+      "ip",
+      "route",
+      "add",
+      "192.168.2.0/24",
+      "via",
+      "192.168.1.1",
+      "dev",
+      "eth0"
+    ],
+    [
+      "ip",
+      "route",
+      "add",
+      "192.168.3.0/24",
+      "via",
+      "192.168.1.1",
+      "dev",
+      "eth0"
+    ]
+  ]
+}

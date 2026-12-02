@@ -1,0 +1,13 @@
+Switch 1 - Port 1 (VLAN 1101)
+DELETE
+{"host": "h1", "runs": 200, "sent": 22544, "received": 14992, "errors": 0, "base64_bytes": 5
+49168, "sha256": "d84dc68ae21c358499022aafa50db1df1af336174f69be183c3920e65695b77a"}
+BLOCK_COMPLETED symmetric-2g
+BLOCK_COMPLETED asymmetric
+net.ipv4.tcp_ecn = 2
+PID   USER     TIME  COMMAND
+    1 root      0:01 /bin/bash -l
+  618 root      0:00 ps -ef
+State     Recv-Q    Send-Q       Local Address:Port         Peer Address:Port    Process    
+LISTEN    0         4096            127.0.0.11:33221             0.0.0.0:*                  
+root@P4-101-9/0:~/p4-final/matrix-2026-12-02$  

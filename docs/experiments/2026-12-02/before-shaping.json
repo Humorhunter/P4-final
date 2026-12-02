@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "created_epoch": 1796189268.1146724,
+  "pipeline": "simple_forward",
+  "device_id": 0,
+  "address": "127.0.0.1:50052",
+  "ports": [
+    {
+      "host": "h1",
+      "dev_port": 132,
+      "pipe_id": 1,
+      "shape": {
+        "max_rate": 10003999,
+        "max_burst_size": 9216,
+        "provisioning": "UPPER"
+      },
+      "sched": {
+        "max_rate_enable": false
+      }
+    },
+    {
+      "host": "h2",
+      "dev_port": 133,
+      "pipe_id": 1,
+      "shape": {
+        "max_rate": 10003999,
+        "max_burst_size": 9216,
+        "provisioning": "UPPER"
+      },
+      "sched": {
+        "max_rate_enable": false
+      }
+    },
+    {
+      "host": "h3",
+      "dev_port": 134,
+      "pipe_id": 1,
+      "shape": {
+        "max_rate": 10003999,
+        "max_burst_size": 9216,
+        "provisioning": "UPPER"
+      },
+      "sched": {
+        "max_rate_enable": false
+      }
+    }
+  ]
+}

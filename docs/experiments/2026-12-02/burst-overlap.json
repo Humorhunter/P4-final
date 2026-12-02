@@ -1,0 +1,242 @@
+[
+  {
+    "run": "burst-WebSearch-11-cubic",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 9.367942810058594
+  },
+  {
+    "run": "burst-WebSearch-11-dctcp",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 8.241891860961914
+  },
+  {
+    "run": "burst-WebSearch-22-dctcp",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.826089859008789
+  },
+  {
+    "run": "burst-WebSearch-22-cubic",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 9.045124053955078
+  },
+  {
+    "run": "burst-WebSearch-33-cubic",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 8.355855941772461
+  },
+  {
+    "run": "burst-WebSearch-33-dctcp",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.331132888793945
+  },
+  {
+    "run": "burst-WebSearch-44-dctcp",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 9.064197540283203
+  },
+  {
+    "run": "burst-WebSearch-44-cubic",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 8.192062377929688
+  },
+  {
+    "run": "burst-WebSearch-55-cubic",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.699012756347656
+  },
+  {
+    "run": "burst-WebSearch-55-dctcp",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 10.854005813598633
+  },
+  {
+    "run": "burst-FbHdp-11-cubic",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 8.523941040039062
+  },
+  {
+    "run": "burst-FbHdp-11-dctcp",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.689952850341797
+  },
+  {
+    "run": "burst-FbHdp-22-dctcp",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.232904434204102
+  },
+  {
+    "run": "burst-FbHdp-22-cubic",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.348060607910156
+  },
+  {
+    "run": "burst-FbHdp-33-cubic",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 8.181095123291016
+  },
+  {
+    "run": "burst-FbHdp-33-dctcp",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 8.375883102416992
+  },
+  {
+    "run": "burst-FbHdp-44-dctcp",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.333040237426758
+  },
+  {
+    "run": "burst-FbHdp-44-cubic",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.73310661315918
+  },
+  {
+    "run": "burst-FbHdp-55-cubic",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.177829742431641
+  },
+  {
+    "run": "burst-FbHdp-55-dctcp",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 8.600950241088867
+  },
+  {
+    "run": "burst-AliStorage2019-11-cubic",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 8.175134658813477
+  },
+  {
+    "run": "burst-AliStorage2019-11-dctcp",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.735967636108398
+  },
+  {
+    "run": "burst-AliStorage2019-22-dctcp",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.374048233032227
+  },
+  {
+    "run": "burst-AliStorage2019-22-cubic",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 8.315086364746094
+  },
+  {
+    "run": "burst-AliStorage2019-33-cubic",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 8.278846740722656
+  },
+  {
+    "run": "burst-AliStorage2019-33-dctcp",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.364988327026367
+  },
+  {
+    "run": "burst-AliStorage2019-44-dctcp",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.272005081176758
+  },
+  {
+    "run": "burst-AliStorage2019-44-cubic",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.539987564086914
+  },
+  {
+    "run": "burst-AliStorage2019-55-cubic",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 8.085012435913086
+  },
+  {
+    "run": "burst-AliStorage2019-55-dctcp",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.656097412109375
+  },
+  {
+    "run": "burst-GoogleRPC2008-11-cubic",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.089138031005859
+  },
+  {
+    "run": "burst-GoogleRPC2008-11-dctcp",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.35783576965332
+  },
+  {
+    "run": "burst-GoogleRPC2008-22-dctcp",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.194995880126953
+  },
+  {
+    "run": "burst-GoogleRPC2008-22-cubic",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.343053817749023
+  },
+  {
+    "run": "burst-GoogleRPC2008-33-cubic",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.525920867919922
+  },
+  {
+    "run": "burst-GoogleRPC2008-33-dctcp",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.09986686706543
+  },
+  {
+    "run": "burst-GoogleRPC2008-44-dctcp",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.840871810913086
+  },
+  {
+    "run": "burst-GoogleRPC2008-44-cubic",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 7.379055023193359
+  },
+  {
+    "run": "burst-GoogleRPC2008-55-cubic",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 8.147954940795898
+  },
+  {
+    "run": "burst-GoogleRPC2008-55-dctcp",
+    "burst_count": 60,
+    "overlap_count": 60,
+    "burst_launch_spread_ms": 9.345054626464844
+  }
+]

@@ -1,0 +1,112 @@
+/root/bf-sde-9.13.0/install/bin/p4_build.sh switch/simple_forward.p4
+Using SDE          /root/bf-sde-9.13.0
+Using SDE_INSTALL /root/bf-sde-9.13.0/install
+Using SDE version bf-sde-9.13.0
+
+OS Name: Ubuntu 20.04.2 LTS
+This system has 8GB of RAM and 8 CPU(s)
+Parallelization:  Recommended: -j4   Actual: -j4
+
+Compiling for p4_16/tna
+P4 compiler path:    /root/bf-sde-9.13.0/install/bin/bf-p4c
+P4 compiler version: 9.13.0 (SHA: 11c23cb) (p4c-based)
+Build Dir: /root/bf-sde-9.13.0/build/p4-build/tofino/simple_forward
+ Logs Dir: /root/bf-sde-9.13.0/logs/p4-build/tofino/simple_forward
+
+  Building simple_forward        ... CLEAR ... CMAKE ... MAKE ... INSTALL ... DONE
+gcc -I$SDE_INSTALL/include -g -O2 -std=gnu11  -L/usr/local/lib -L$SDE_INSTALL/lib \
+	ctrl/test.c /root/bf-sde-9.13.0/install/lib/libboost_system.so.1.67.0 -o contrl_test \
+	-ldriver  -lbfutils  -lm -lpthread  -lboost_system\
+	-Wl,-rpath=/root/bf-sde-9.13.0/install/lib
+In file included from ctrl/test.c:5:
+ctrl/test.c: In function ‘program_ti_forward’:
+ctrl/test.c:110:38: warning: passing argument 3 of ‘bf_rt_table_from_name_get’ from incompatible pointer type [-Wincompatible-pointer-types]
+  110 |                                      &table) == BF_SUCCESS);
+      |                                      ^~~~~~
+      |                                      |
+      |                                      bf_rt_table_hdl ** {aka struct bf_rt_table_hdl__ **}
+In file included from ctrl/headers.h:19,
+                 from ctrl/test.c:2:
+/root/bf-sde-9.13.0/install/include/bf_rt/bf_rt_info.h:70:29: note: expected ‘const bf_rt_table_hdl **’ {aka ‘const struct bf_rt_table_hdl__ **’} but argument is of type ‘bf_rt_table_hdl **’ {aka ‘struct bf_rt_table_hdl__ **’}
+   70 |     const bf_rt_table_hdl **bf_rt_table_hdl_ret);
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+In file included from ctrl/test.c:5:
+ctrl/test.c:110:38: warning: passing argument 3 of ‘bf_rt_table_from_name_get’ from incompatible pointer type [-Wincompatible-pointer-types]
+  110 |                                      &table) == BF_SUCCESS);
+      |                                      ^~~~~~
+      |                                      |
+      |                                      bf_rt_table_hdl ** {aka struct bf_rt_table_hdl__ **}
+In file included from ctrl/headers.h:19,
+                 from ctrl/test.c:2:
+/root/bf-sde-9.13.0/install/include/bf_rt/bf_rt_info.h:70:29: note: expected ‘const bf_rt_table_hdl **’ {aka ‘const struct bf_rt_table_hdl__ **’} but argument is of type ‘bf_rt_table_hdl **’ {aka ‘struct bf_rt_table_hdl__ **’}
+   70 |     const bf_rt_table_hdl **bf_rt_table_hdl_ret);
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+In file included from ctrl/test.c:5:
+ctrl/test.c: In function ‘program_ti_get_port_info’:
+ctrl/test.c:145:38: warning: passing argument 3 of ‘bf_rt_table_from_name_get’ from incompatible pointer type [-Wincompatible-pointer-types]
+  145 |                                      &table) == BF_SUCCESS);
+      |                                      ^~~~~~
+      |                                      |
+      |                                      bf_rt_table_hdl ** {aka struct bf_rt_table_hdl__ **}
+In file included from ctrl/headers.h:19,
+                 from ctrl/test.c:2:
+/root/bf-sde-9.13.0/install/include/bf_rt/bf_rt_info.h:70:29: note: expected ‘const bf_rt_table_hdl **’ {aka ‘const struct bf_rt_table_hdl__ **’} but argument is of type ‘bf_rt_table_hdl **’ {aka ‘struct bf_rt_table_hdl__ **’}
+   70 |     const bf_rt_table_hdl **bf_rt_table_hdl_ret);
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+In file included from ctrl/test.c:5:
+ctrl/test.c:145:38: warning: passing argument 3 of ‘bf_rt_table_from_name_get’ from incompatible pointer type [-Wincompatible-pointer-types]
+  145 |                                      &table) == BF_SUCCESS);
+      |                                      ^~~~~~
+      |                                      |
+      |                                      bf_rt_table_hdl ** {aka struct bf_rt_table_hdl__ **}
+In file included from ctrl/headers.h:19,
+                 from ctrl/test.c:2:
+/root/bf-sde-9.13.0/install/include/bf_rt/bf_rt_info.h:70:29: note: expected ‘const bf_rt_table_hdl **’ {aka ‘const struct bf_rt_table_hdl__ **’} but argument is of type ‘bf_rt_table_hdl **’ {aka ‘struct bf_rt_table_hdl__ **’}
+   70 |     const bf_rt_table_hdl **bf_rt_table_hdl_ret);
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+In file included from ctrl/test.c:5:
+ctrl/test.c: In function ‘program_ti_ipv4_lpm’:
+ctrl/test.c:187:38: warning: passing argument 3 of ‘bf_rt_table_from_name_get’ from incompatible pointer type [-Wincompatible-pointer-types]
+  187 |                                      &table) == BF_SUCCESS);
+      |                                      ^~~~~~
+      |                                      |
+      |                                      bf_rt_table_hdl ** {aka struct bf_rt_table_hdl__ **}
+In file included from ctrl/headers.h:19,
+                 from ctrl/test.c:2:
+/root/bf-sde-9.13.0/install/include/bf_rt/bf_rt_info.h:70:29: note: expected ‘const bf_rt_table_hdl **’ {aka ‘const struct bf_rt_table_hdl__ **’} but argument is of type ‘bf_rt_table_hdl **’ {aka ‘struct bf_rt_table_hdl__ **’}
+   70 |     const bf_rt_table_hdl **bf_rt_table_hdl_ret);
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+In file included from ctrl/test.c:5:
+ctrl/test.c:187:38: warning: passing argument 3 of ‘bf_rt_table_from_name_get’ from incompatible pointer type [-Wincompatible-pointer-types]
+  187 |                                      &table) == BF_SUCCESS);
+      |                                      ^~~~~~
+      |                                      |
+      |                                      bf_rt_table_hdl ** {aka struct bf_rt_table_hdl__ **}
+In file included from ctrl/headers.h:19,
+                 from ctrl/test.c:2:
+/root/bf-sde-9.13.0/install/include/bf_rt/bf_rt_info.h:70:29: note: expected ‘const bf_rt_table_hdl **’ {aka ‘const struct bf_rt_table_hdl__ **’} but argument is of type ‘bf_rt_table_hdl **’ {aka ‘struct bf_rt_table_hdl__ **’}
+   70 |     const bf_rt_table_hdl **bf_rt_table_hdl_ret);
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+In file included from ctrl/test.c:5:
+ctrl/test.c: In function ‘program_ti_set_dst_mac’:
+ctrl/test.c:225:38: warning: passing argument 3 of ‘bf_rt_table_from_name_get’ from incompatible pointer type [-Wincompatible-pointer-types]
+  225 |                                      &table) == BF_SUCCESS);
+      |                                      ^~~~~~
+      |                                      |
+      |                                      bf_rt_table_hdl ** {aka struct bf_rt_table_hdl__ **}
+In file included from ctrl/headers.h:19,
+                 from ctrl/test.c:2:
+/root/bf-sde-9.13.0/install/include/bf_rt/bf_rt_info.h:70:29: note: expected ‘const bf_rt_table_hdl **’ {aka ‘const struct bf_rt_table_hdl__ **’} but argument is of type ‘bf_rt_table_hdl **’ {aka ‘struct bf_rt_table_hdl__ **’}
+   70 |     const bf_rt_table_hdl **bf_rt_table_hdl_ret);
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+In file included from ctrl/test.c:5:
+ctrl/test.c:225:38: warning: passing argument 3 of ‘bf_rt_table_from_name_get’ from incompatible pointer type [-Wincompatible-pointer-types]
+  225 |                                      &table) == BF_SUCCESS);
+      |                                      ^~~~~~
+      |                                      |
+      |                                      bf_rt_table_hdl ** {aka struct bf_rt_table_hdl__ **}
+In file included from ctrl/headers.h:19,
+                 from ctrl/test.c:2:
+/root/bf-sde-9.13.0/install/include/bf_rt/bf_rt_info.h:70:29: note: expected ‘const bf_rt_table_hdl **’ {aka ‘const struct bf_rt_table_hdl__ **’} but argument is of type ‘bf_rt_table_hdl **’ {aka ‘struct bf_rt_table_hdl__ **’}
+   70 |     const bf_rt_table_hdl **bf_rt_table_hdl_ret);
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~

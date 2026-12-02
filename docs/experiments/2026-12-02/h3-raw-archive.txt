@@ -1,0 +1,6 @@
+Switch 1 - Port 3 (VLAN 1103)
+DELETE
+ee3f01a3f075eb7a6c11a930e7366fd44db52895c22775abc87486672b0dfdc1  ../matrix-evidence-h3-2026-12-02.tgz
+7.4M    ../matrix-evidence-h3-2026-12-02.tgz
+ARCHIVED_RAW_HOST_EVIDENCE
+root@P4-101-9/2:~/p4-final/matrix-2026-12-02$  
