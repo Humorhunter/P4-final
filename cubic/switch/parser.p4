@@ -151,7 +151,24 @@ control SwitchEgressDeparser(
         inout header_t hdr,
         in egress_metadata_t eg_md,
         in egress_intrinsic_metadata_for_deparser_t eg_intr_dprsr_md) {
+
+    Checksum() ipv4_checksum;
+
     apply {
+        if (eg_md.checksum_upd_ipv4 == 1) {
+            hdr.ipv4.checksum = ipv4_checksum.update({
+                hdr.ipv4.version,
+                hdr.ipv4.ihl,
+                hdr.ipv4.diffserv,
+                hdr.ipv4.total_len,
+                hdr.ipv4.identification,
+                hdr.ipv4.flags,
+                hdr.ipv4.frag_offset,
+                hdr.ipv4.ttl,
+                hdr.ipv4.protocol,
+                hdr.ipv4.src_ip,
+                hdr.ipv4.dst_ip});
+        }
         pkt.emit(hdr);
     }
 }

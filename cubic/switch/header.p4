@@ -6,6 +6,7 @@ typedef bit<16> ether_type_t;
 typedef bit<8> ip_protocol_t;
 typedef bit<32> ipv4_addr_t;
 typedef bit<9>   portid_t;
+const bit<10> ECN_MARK_THRESHOLD_LOW_CELLS = 10w820;
 const ether_type_t ETHERTYPE_IPV4 = 16w0x0800;
 const ether_type_t ETHERTYPE_ARP = 16w0x0806;
 const ether_type_t ETHERTYPE_UPLOAD = 16w0x0866;
@@ -106,6 +107,8 @@ struct metadata_t {
 struct egress_metadata_t{
     ipv4_addr_t port_ip;
     mac_addr_t port_mac;
+    bit<1> ecn_threshold_met;
+    bit<1> checksum_upd_ipv4;
 }
 struct empty_header_t {}
 

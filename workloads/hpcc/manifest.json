@@ -1,0 +1,53 @@
+{
+  "retrieved_date": "2026-11-29",
+  "repository": "https://github.com/alibaba-edu/High-Precision-Congestion-Control",
+  "commit": "9f4be2a9ead8a90e8bf732c66bd758c00e58e5be",
+  "upstream_readme": "https://github.com/alibaba-edu/High-Precision-Congestion-Control/blob/9f4be2a9ead8a90e8bf732c66bd758c00e58e5be/traffic_gen/README.md",
+  "format": [
+    "flow_size_bytes",
+    "cumulative_percent"
+  ],
+  "interpretation": "Published flow-size distributions, not original packet traces. Statistics use upstream piecewise-linear inverse-CDF semantics before integer rounding and min-size clamp.",
+  "files": [
+    {
+      "file": "WebSearch_distribution.txt",
+      "url": "https://raw.githubusercontent.com/alibaba-edu/High-Precision-Congestion-Control/9f4be2a9ead8a90e8bf732c66bd758c00e58e5be/traffic_gen/WebSearch_distribution.txt",
+      "sha256": "523d92fd941790c770a7a4cbdffaf715e043ef9fd4da2db6374852716bee5ed6",
+      "cdf_points": 12,
+      "mean_bytes_piecewise_linear": 1711250.0,
+      "p50_bytes_piecewise_linear": 73076.92307692308,
+      "p99_bytes_piecewise_linear": 23333333.333333336,
+      "max_endpoint_bytes": 30000000.0
+    },
+    {
+      "file": "FbHdp_distribution.txt",
+      "url": "https://raw.githubusercontent.com/alibaba-edu/High-Precision-Congestion-Control/9f4be2a9ead8a90e8bf732c66bd758c00e58e5be/traffic_gen/FbHdp_distribution.txt",
+      "sha256": "0cb8d61d7911d633bbd115bb343fd6fb14dcbd3666fe9159bfaa9b1bc101c301",
+      "cdf_points": 20,
+      "mean_bytes_piecewise_linear": 120420.75,
+      "p50_bytes_piecewise_linear": 700.0,
+      "p99_bytes_piecewise_linear": 2000000.0,
+      "max_endpoint_bytes": 10000000.0
+    },
+    {
+      "file": "AliStorage2019.txt",
+      "url": "https://raw.githubusercontent.com/alibaba-edu/High-Precision-Congestion-Control/9f4be2a9ead8a90e8bf732c66bd758c00e58e5be/traffic_gen/AliStorage2019.txt",
+      "sha256": "9991c9d4b3a836646a41faa0581d779d32b5f433f7bb0931fe3b51656d33adf1",
+      "cdf_points": 9,
+      "mean_bytes_piecewise_linear": 40869.799999999996,
+      "p50_bytes_piecewise_linear": 6339.671564390666,
+      "p99_bytes_piecewise_linear": 1293927.1255060728,
+      "max_endpoint_bytes": 2000000.0
+    },
+    {
+      "file": "GoogleRPC2008.txt",
+      "url": "https://raw.githubusercontent.com/alibaba-edu/High-Precision-Congestion-Control/9f4be2a9ead8a90e8bf732c66bd758c00e58e5be/traffic_gen/GoogleRPC2008.txt",
+      "sha256": "0104a9dfec281bfd891fd76a32be5dd8a527b78484d88c137fead77091bf9bbb",
+      "cdf_points": 843,
+      "mean_bytes_piecewise_linear": 2891.6212500499173,
+      "p50_bytes_piecewise_linear": 256.96531636837466,
+      "p99_bytes_piecewise_linear": 30614.342592592388,
+      "max_endpoint_bytes": 15158197.0
+    }
+  ]
+}

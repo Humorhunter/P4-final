@@ -148,7 +148,19 @@ control SwitchEgress(
     inout egress_intrinsic_metadata_for_deparser_t eg_intr_dprsr_md,
     inout egress_intrinsic_metadata_for_output_port_t eg_intr_oport_md) {
     apply {
-        /* Egress 不做任何处理 */
+        eg_md.ecn_threshold_met = 0;
+        eg_md.checksum_upd_ipv4 = 0;
+        if (eg_intr_md.enq_qdepth[18:10] != 9w0) {
+            eg_md.ecn_threshold_met = 1;
+        } else if (eg_intr_md.enq_qdepth[9:0] >= ECN_MARK_THRESHOLD_LOW_CELLS) {
+            eg_md.ecn_threshold_met = 1;
+        }
+
+        if (hdr.ipv4.isValid() && eg_md.ecn_threshold_met == 1 &&
+            (hdr.ipv4.diffserv[1:0] == 2w1 || hdr.ipv4.diffserv[1:0] == 2w2)) {
+            hdr.ipv4.diffserv[1:0] = 2w3;
+            eg_md.checksum_upd_ipv4 = 1;
+        }
     }
 }
 

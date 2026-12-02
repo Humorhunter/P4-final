@@ -8,3 +8,10 @@
 /hpcc/zlog-cfg-cur
 /hpcc/build/
 **/*.o
+
+# Generated runtime and local backup files
+__pycache__/
+*.pyc
+._*
+/results/
+/backups/

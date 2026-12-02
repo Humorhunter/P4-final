@@ -19,9 +19,9 @@ const ti_get_port_info_entry_t GET_PORT_INFO_LIST[] = {
 };
 
 const ti_set_dst_mac_entry_t SET_DST_MAC_LIST[] = {
-    {"192.168.1.2", "ai_set_dst_mac", "02:00:00:03:00:01"}, // Host A
-    {"192.168.2.2", "ai_set_dst_mac", "02:00:00:03:00:02"}, // Host B
-    {"192.168.3.2", "ai_set_dst_mac", "02:00:00:03:00:03"}, // Host C
+    {"192.168.1.2", "ai_set_dst_mac", "02:00:00:00:00:01"}, // Host A
+    {"192.168.2.2", "ai_set_dst_mac", "02:00:00:00:00:02"}, // Host B
+    {"192.168.3.2", "ai_set_dst_mac", "02:00:00:00:00:03"}, // Host C
 };
 
 
