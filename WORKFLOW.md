@@ -378,3 +378,17 @@ git diff --stat
 ```
 
 只有用户明确要求时才 commit/push；禁止 force push。提交前确认只包含预期改动。同步和验证完成后清理 switch 上的临时传输文件；不创建或保留本机 staging 副本，也不删除两个项目工作区、SDE build tree 或实验记录。
+
+
+## 11. 2026-12-07 HPCC/INT closed-loop validation
+
+This entry supersedes the earlier statements that HPCC was not loaded or that host closure had not been verified; those statements describe the state before this validation.
+
+- The checksum-engine implementation compiled with SDE 9.13.0 and was loaded from `hpcc_int.conf`. The installed `tofino.bin` was timestamped 2026-12-07 04:10:33. The running controller is `./hpcc_ctrl` PID 61912, listening on TCP 9999. The prior ECN `./contrl_test` process (PID 60342) is stopped; no second controller was found.
+- H1 to H3 flow 3003 delivered 1,200 bytes with SHA-256 `01dcf3012844ddd81724a2ade478b802307b0ab3246980e58c10bb0d46beff78` and zero retransmissions. The captured DATA UDP checksum was valid and the INT one's-complement folded sum was `0xffff`.
+- Flow 3004 delivered 1,048,576 bytes. H1 reported 1.389422 s and 182 retransmissions. H3 receiver completed with SHA-256 `d60c067c072bda6aaba5d54b8ca210bc6a227e55f5236787c07fbf74d11b2873`.
+- H3 capture contained 1,930 frames: 1,056 DATA and 874 ACK; 874 unique DATA sequence numbers, matching the sender's 182 retransmissions. Tcpdump reported 0 packets dropped by the kernel. Offline verification of every DATA frame found 0 invalid INT checksums and 0 invalid DATA UDP checksums.
+- H3's outbound ACK frames are reported by its local capture as `bad udp cksum` (874 frames), while the sender completed successfully. This is consistent with host TX checksum offload but is not conclusive; capture ACKs on H1 ingress if that distinction matters.
+- Evidence: H3 container directory `/root/p4-final/hpcc-closed-loop-2026-12-07/` (`h3-checksum-engine-02-*`, `h3-hpcc-1m-*`); switch controller/build logs are in the same-named switch evidence directory.
+
+This confirms the single-hop DATA/ACK host loop and checksum compensation for DATA packets. It is not a performance result: the 1 MiB flow had 182 retransmissions, and this test does not characterize multi-flow congestion response, queue telemetry accuracy, or steady-state HPCC control. Do not describe those as validated. Current switch state is HPCC; check the live controller before any further pipeline change. No commit or push was made.

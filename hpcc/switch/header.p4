@@ -141,6 +141,7 @@ struct egress_metadata_t{
     mac_addr_t port_mac;
     bit<1> ecn_threshold_met;
     bit<1> checksum_upd_ipv4;
+    bit<1> hpcc_checksum_update;
     bit<64> hpcc_capacity_bytes_per_sec;
 }
 struct empty_header_t {}

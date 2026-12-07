@@ -196,6 +196,7 @@ control SwitchEgressDeparser(
         in egress_intrinsic_metadata_for_deparser_t eg_intr_dprsr_md) {
 
     Checksum() ipv4_checksum;
+    Checksum() hpcc_int_checksum;
 
     apply {
         if (eg_md.checksum_upd_ipv4 == 1) {
@@ -211,6 +212,18 @@ control SwitchEgressDeparser(
                 hdr.ipv4.protocol,
                 hdr.ipv4.src_ip,
                 hdr.ipv4.dst_ip});
+        }
+        if (eg_md.hpcc_checksum_update == 1) {
+            hdr.hpcc_int.checksum_compensation = hpcc_int_checksum.update({
+                hdr.hpcc_int.switch_id,
+                hdr.hpcc_int.egress_port,
+                hdr.hpcc_int.queue_id,
+                hdr.hpcc_int.flags,
+                hdr.hpcc_int.queue_cells,
+                hdr.hpcc_int.tx_bytes,
+                hdr.hpcc_int.timestamp_ns,
+                hdr.hpcc_int.capacity_bytes_per_sec,
+                hdr.hpcc_int.reserved});
         }
         pkt.emit(hdr);
     }

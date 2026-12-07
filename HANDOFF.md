@@ -4,7 +4,7 @@
 
 ## 1. 当前结论与阅读顺序
 
-已经完成四种公开 CDF、五种场景、CUBIC/DCTCP、五个种子的 **200 轮真机测试：60,000 条 CDF 流＋80 条固定背景流**，三端核验通过。HPCC 目前只有交换机 INT 基础模块，尚未形成主机侧反馈闭环，本轮没有 HPCC 性能结果。
+已经完成四种公开 CDF、五种场景、CUBIC/DCTCP、五个种子的 **200 轮真机测试：60,000 条 CDF 流＋80 条固定背景流**，三端核验通过。HPCC 已补齐 Host DATA/ACK、遥测回显、可靠传输与窗口/pacing 参考实现；10 项 Host 测试和单机 UDP 回环通过，P4 pipeline/controller 编译通过。仍未加载 HPCC 或进行真实硬件 INT 闭环，因此没有 HPCC 性能结果。
 
 先读 [结果报告](docs/experiments/2026-12-02/REPORT.md)、[条件](docs/experiments/2026-12-02/PROTOCOL.md)、[复现指南](docs/experiments/2026-12-02/REPRODUCTION.md)，再核对 [WORKFLOW.md 第 10 节](WORKFLOW.md) 的两个工作区约定。WORKFLOW 前文 P4-104 是历史记录，本次只用 **P4-101**。本交接记录已完成工作，不代替后续运行/停机/加载的当次授权。
 
@@ -33,7 +33,7 @@ ssh -p 20001 hyt24@166.111.238.181
 
 继续编辑、构建和 Git 操作遵守两个远程工作区约定，不创建第三份工程或本机 clone。Git 以目录所有者 hyt24 执行，root 可使用 `runuser -u hyt24 -- git -C /home/hyt24/P4-final ...`。活动目录修改不会自动进入 Git；同步前检查 diff，不能整目录覆盖未知修改。
 
-本次交换机 tmux 为 `p4final`、pane `p4final:0.0`，用户已提供 root shell。登录后先 `tmux ls`、`tmux list-panes -a` 和 `tmux capture-pane -pt p4final:0.0 -S -40` 核对，不能假设历史 pane 始终存在或空闲。可用 `tmux attach -t p4final` 进入；不要向运行控制器的前台终端发命令或 Ctrl+C。若已无 root 权限，由用户在交互终端完成提权，不把密码放入聊天、脚本、日志或仓库。
+本次核验 tmux session 为 `0`，pane `0:0.0` 是 switch 上的 root shell；会话/pane 可能变化，登录后须先运行 `tmux ls`、`tmux list-panes -a` 并捕获目标 pane 确认。不要向运行控制器的前台终端发命令或 Ctrl+C。若已无 root 权限，由用户在交互终端完成提权，不把密码放入聊天、脚本、日志或仓库。
 
 ## 3. 三端容器与物理拓扑
 
@@ -63,7 +63,7 @@ Host 使用 eth0，网关是本子网 `.1`。保留平台管理地址和默认�
 
 - **CUBIC**：Linux TCP 内核实现，监听端口 5500；本轮未协商 ECN。
 - **DCTCP**：Linux TCP 内核实现，监听端口 5501。P4 Egress 对 ECT 报文在 `enq_qdepth >= 820 cells` 时标 CE 并更新 checksum；80B/cell 对应 65,600B。容器 `tcp_ecn=2` 只读，但 DCTCP socket 实际能够协商 ECN。抓包有 SEW/S.E/CE/ECE，全部 DCTCP 连接的内核状态验证通过，不再沿用“内核不支持”的旧判断。
-- **HPCC**：已有单跳 INT P4/控制器基础，格式见 [HPCC_WIRE_FORMAT.md](docs/HPCC_WIRE_FORMAT.md)。缺少 Host DATA/ACK、遥测回显、论文窗口更新、pacing、恢复及端到端验证；能编译不等于完整 HPCC。
+- **HPCC**：单跳 INT P4/控制器基础保留，新增 `hpcc/host/hpcc_host.py` 与 Host 测试；DATA/ACK、payload 校验、累计 ACK、乱序缓冲、超时重传、计数器回绕、INT 回显及 RTT 窗口/pacing 参考算法已实现。10 项 Host 测试通过；`make switch-p4 ctrl-test` 编译通过（BF-RT table handle const 类型警告）。当前仍运行 ECN `./contrl_test` PID 36697；没有加载 HPCC，也没有验证真实端口 INT/UDP checksum/拥塞反馈。
 - **代码定位**：活动目录 `scripts/matrix_*.py` 为本轮执行分析脚本；Git 快照在证据包 `source/`，辅助整形脚本与拓扑配置齐全。被测 P4/控制器独立保存到 `tested-source/`，详见该目录 README。此次同步不覆盖 Git 顶层 cubic/hpcc。
 
 ## 5. 可以使用的结论与限制
@@ -94,10 +94,54 @@ Host 使用 eth0，网关是本子网 `.1`。保留平台管理地址和默认�
 
 ## 7. 最终现场与后续工作
 
+### HPCC 切换前保留的 ECN 时间序列
+
+当前可用于后续作图的历史基线都在交换机活动目录 `results/cdf-2026-12-02/matrix-final/`：
+
+- `flows.csv` 有 60,080 条流记录，字段包括 `launch_epoch`、`algorithm`、`scenario`、`seed`、`ecn`、`delivered_ce` 和 `fct_ms`。`launch_epoch` 范围为 1796190755.035725–1796192440.055264。`delivered_ce` 是每流累计 CE ACK 计数，不是带时间戳的逐包事件。
+- DCTCP 的 `delivered_ce` 合计（按 alltoall/asymmetric/burst/fanin/hotspot）：332,745 / 442,859 / 464,567 / 390,621 / 281,381；对应有 CE 反馈的流数：1,389/6,000、1,674/6,000、1,925/6,040、1,552/6,000、1,236/6,000。CUBIC 未协商 ECN，五场景 `delivered_ce` 均为 0。
+- `matrix-symmetric/series.jsonl` 有 13,384 个交换机队列/端口样本，时间 1796190716.553894–1796192056.553895；`matrix-asymmetric/series.jsonl` 有 3,796 个样本，时间 1796192091.346666–1796192471.327724。采样中位间隔约 100.12 ms；每行 `time_epoch`、`ports`、`queues` 中的 usage/watermark/drop 可用于队列和端口时间图，但 drop counter 有延迟，watermark 是历史峰值。
+- ECN 协商和实际 CE/ECE 的小型验证摘要见 `docs/experiments/2026-12-02/probe-evidence.txt`。`controller-ecn.log` 是控制器启动/配置日志，不是逐包 ECN 事件流。
+
+因此，历史资料支持“每流累计 CE ACK 随流启动时间分布”及“队列/端口约 100 ms 采样曲线”，但**没有精确的 CE 标记逐包时间序列**；不能把每流总数伪装成逐时刻 CE 事件。若需要精确 CE/ECE 时间图，须单独运行并保存带时间戳的 Host 抓包/ACK 记录。
+
+
 实验结束且同步前核对：ECN `simple_forward` 控制器 `./contrl_test` PID 36697 运行；三个端口整形恢复 `max_rate_enable=false`、rate 10003999 kbps、burst 9216、UPPER，与实验前快照一致。Host 测试/临时汇总服务均停，tcp_ecn=2 未改。未恢复旧无 ECN 程序，也未加载 HPCC。PID 仅为当时记录，接手必须再次核对实时状态。
 
-后续若继续 HPCC，先核对 wire format、队列/时间戳/字节单位及有效整形容量，再补 Host DATA/ACK 回显、论文窗口算法、pacing 和恢复。先用少量流验证序号、字节、窗口、速率与真实遥测，再复用同一批计划比较完整 INT 与稀疏 INT。重点复查全互联短流尾部与热点切换；未形成闭环前不发布 HPCC 性能结论。加载 HPCC 会替换当前流水线，必须先协调停机与恢复，此次同步未执行。
+本轮在 Git 工作区补齐 Host 端参考闭环，并只做了单机 UDP 回环与 P4 编译验证；Host 实际运行、真实 INT 字段及多流拥塞反馈尚未验证。后续先将 Host 程序部署到三端，核验小流 DATA/ACK、内容、INT 校验补偿与有效容量，再测并发流。要加载 HPCC 会替换当前 ECN pipeline；加载前必须再次核实实时进程并取得用户明确许可，同时准备恢复步骤。本轮没有切换 pipeline。
 
 ## 8. 接手提示词
 
-> 先读 HANDOFF.md、WORKFLOW.md 第 10 节、docs/experiments/2026-12-02/{REPORT,PROTOCOL,REPRODUCTION}.md 和 docs/HPCC_WIRE_FORMAT.md。只用 P4-101，核对两个远程工作区与三个 Host；先只读检查 Git diff、控制器、地址和整形，不启动第二个控制器，不重跑已完成的 200 轮。四种公开 CDF、五场景、五种子的 CUBIC/DCTCP 已完成，HPCC 只有 INT 基础模块。按本次用户任务继续，保留原始证据与负结果；不要把单跳多出口写成多跳，不把硬件延迟 drop 计数归给短轮次。提权由用户在终端完成，不收集密码。
+> 先读 HANDOFF.md、WORKFLOW.md 第 10 节、docs/experiments/2026-12-02/{REPORT,PROTOCOL,REPRODUCTION}.md 和 docs/HPCC_WIRE_FORMAT.md。只用 P4-101，核对两个远程工作区与三个 Host；先只读检查 Git diff、控制器、地址和整形，不启动第二个控制器，不重跑已完成的 200 轮。四种公开 CDF、五场景、五种子的 CUBIC/DCTCP 已完成。HPCC Host 参考实现已添加，但仅通过单机测试，尚未部署到三端或加载到真实交换机。按本次用户任务继续，保留原始证据与负结果；不要把单跳多出口写成多跳，不把硬件延迟 drop 计数归给短轮次。提权由用户在终端完成，不收集密码。
+
+## 9. 2026-12-07 HPCC 切换前 DCTCP/ECN 抓包补充
+
+- 历史 ECN 正向证据仍以 docs/experiments/2026-12-02/probe-evidence.txt 为准：该抓包有 SEW/S.E 握手、tos 0x3 CE、ECE ACK，20,000 个包且内核丢包为 0。本次新抓包是补充诊断，不替代历史证据。
+- H1/H2 并发执行 5 秒 iperf3 -C dctcp，分别连接 H3 的 5400/5401：两端 RC=0、JSON 无 error，发送端吞吐约 4.722/4.802 Gbit/s，重传 589/1,137。最初 H2 与 H1 共用 5400 时 RC=1；使用独立 5401 server 后并发成功。JSON 分别保存在两端 /root/p4-final/ecn-before-hpcc-01/。
+- H3 捕获保存在 /root/p4-final/ecn-before-hpcc-01/：5400 pcap 10 包，5401 pcap 4 包，两个 tcpdump 均为 0 dropped。解码到的 SYN 为 tos 0x0 且无 ECE/CWR；未观察到 CE/ECE，因此这两份 pcap 不能作为有效 ECN 协商/标记基线。
+- 三个 Host 的 tcp_ecn 仍为 2；尝试临时设为 1 均因 /proc/sys 只读而失败，未改变设置。该结果只说明这次 iperf3 调用未协商，不推翻 probe-evidence 的正向结果。H1 到 switch 管理地址 10.1.1.101 无路由。
+- H3 上两个 tcpdump 和两个 iperf3 server 均已停止；本轮没有加载 HPCC。当前 ECN controller ./contrl_test PID 36697 仍在运行，流水线和端口整形均未改动。
+
+
+## 10. 2026-12-07 HPCC/INT closed-loop result (latest state)
+
+This section supersedes earlier status notes saying HPCC was not loaded and the host loop was unverified; those were accurate before the test below.
+
+- **Switch:** checksum-engine P4 build compiled and loaded with `hpcc_int.conf`; `./hpcc_ctrl` PID 61912 is running and listening on TCP 9999. ECN `./contrl_test` PID 60342 is stopped. Recheck live processes before any pipeline change.
+- **1200-byte flow 3003:** H1→H3 receiver completed, SHA-256 `01dcf3012844ddd81724a2ade478b802307b0ab3246980e58c10bb0d46beff78`, zero retransmissions. DATA UDP checksum valid; INT folded checksum `0xffff`.
+- **1 MiB flow 3004:** receiver completed 1,048,576 bytes, SHA-256 `d60c067c072bda6aaba5d54b8ca210bc6a227e55f5236787c07fbf74d11b2873`. Sender time 1.389422 s, 182 retransmissions. H3 pcap: 1,930 packets, 1,056 DATA, 874 ACK, 874 unique DATA sequence numbers, 0 kernel drops. Offline scan found every DATA UDP checksum and INT checksum valid.
+- H3's capture flags all 874 outbound ACK checksums as bad; likely TX checksum offload, but not proven. H1-ingress capture is the next check if needed. The completed flow confirms ACK feedback worked, not that the ACK checksum is correct on the wire.
+- Evidence is in H3 container `/root/p4-final/hpcc-closed-loop-2026-12-07/`; switch build/controller evidence is in the corresponding switch `/root/p4-final/hpcc-closed-loop-2026-12-07/` directory.
+
+The single-hop DATA/ACK and DATA checksum path is now verified. Do not present this as a performance or multi-flow HPCC result: the 1 MiB test had 182 retransmissions, and queue telemetry accuracy, steady-state control, and concurrent flows remain unmeasured. No commit or push was made; preserve the existing dirty worktree changes.
+
+
+## 11. Next required work: HPCC benchmark and comparison figures
+
+The single-hop smoke tests above verify code, packet integrity, and the DATA/ACK path only; they are not the planned HPCC performance evaluation. Before drawing comparative conclusions, investigate the 182 retransmissions in the 1 MiB smoke flow and verify ACK checksums at H1 ingress to distinguish on-wire errors from H3 TX checksum offload.
+
+1. Run the planned HPCC workload matrix on the same topology, shaping, flow definitions, scenarios, and seeds as the existing ECN/DCTCP results. Follow the experiment requirements: at least five independent repetitions per configuration and at least 1,000 short flows in aggregate. Keep the controller/pipeline state and all raw logs, captures, queue samples, and per-flow results recorded.
+2. Report comparable FCT p50/p95/p99 (including short flows), delivered goodput/throughput, retransmissions, fairness, queue depth/watermark, INT/telemetry overhead, and feedback interval. Treat sampled queue peaks as lower bounds and do not infer per-packet ECN events from aggregate counters.
+3. Generate and archive figures comparing ECN/DCTCP with HPCC from matched datasets: FCT distributions/tails, throughput or goodput over time, queue time series, and retransmission/fairness/telemetry metrics. Include plotting scripts, source-data references, units, repetition counts, and uncertainty/variation; do not make a comparison from the current HPCC smoke flows alone.
+
+Preserve the current evidence and dirty worktree changes. Recheck the live controller before loading or restoring any pipeline; do not run two controllers concurrently.

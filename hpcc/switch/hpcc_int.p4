@@ -178,48 +178,37 @@ control SwitchEgress(
 
     apply {
         bit<32> tx_bytes;
-        bit<32> int_sum;
+        bit<16> hpcc_egress_port;
+        bit<16> hpcc_queue_id;
+        bit<32> hpcc_queue_cells;
+        bit<64> hpcc_timestamp_ns;
+        bit<64> hpcc_capacity_bytes_per_sec;
 
         eg_md.ecn_threshold_met = 0;
         eg_md.checksum_upd_ipv4 = 0;
+        eg_md.hpcc_checksum_update = 0;
         ti_hpcc_port_capacity.apply();
         tx_bytes = hpcc_count_packet.execute((bit<9>)eg_intr_md.egress_port);
 
         if (hdr.hpcc.isValid() && hdr.hpcc_int.isValid() &&
             hdr.hpcc.magic[15:0] == 16w0x4343 && hdr.hpcc.version == HPCC_VERSION &&
             hdr.hpcc.packet_type == HPCC_TYPE_DATA) {
+            hpcc_egress_port = (bit<16>)eg_intr_md.egress_port;
+            hpcc_queue_id = (bit<16>)eg_intr_md.egress_qid;
+            hpcc_queue_cells = (bit<32>)eg_intr_md.enq_qdepth;
+            hpcc_timestamp_ns = (bit<64>)eg_intr_prsr_md.global_tstamp;
+            hpcc_capacity_bytes_per_sec = eg_md.hpcc_capacity_bytes_per_sec;
+
             hdr.hpcc_int.switch_id = 16w1;
-            hdr.hpcc_int.egress_port = (bit<16>)eg_intr_md.egress_port;
-            hdr.hpcc_int.queue_id = (bit<16>)eg_intr_md.egress_qid;
+            hdr.hpcc_int.egress_port = hpcc_egress_port;
+            hdr.hpcc_int.queue_id = hpcc_queue_id;
             hdr.hpcc_int.flags = 16w1;
-            hdr.hpcc_int.queue_cells = (bit<32>)eg_intr_md.enq_qdepth;
+            hdr.hpcc_int.queue_cells = hpcc_queue_cells;
             hdr.hpcc_int.tx_bytes = (bit<64>)tx_bytes;
-            hdr.hpcc_int.timestamp_ns = (bit<64>)eg_intr_prsr_md.global_tstamp;
-            hdr.hpcc_int.capacity_bytes_per_sec = eg_md.hpcc_capacity_bytes_per_sec;
-            int_sum =
-                (bit<32>)hdr.hpcc_int.switch_id +
-                (bit<32>)hdr.hpcc_int.egress_port +
-                (bit<32>)hdr.hpcc_int.queue_id +
-                (bit<32>)hdr.hpcc_int.flags +
-                (bit<32>)hdr.hpcc_int.queue_cells[31:16] +
-                (bit<32>)hdr.hpcc_int.queue_cells[15:0] +
-                (bit<32>)hdr.hpcc_int.tx_bytes[63:48] +
-                (bit<32>)hdr.hpcc_int.tx_bytes[47:32] +
-                (bit<32>)hdr.hpcc_int.tx_bytes[31:16] +
-                (bit<32>)hdr.hpcc_int.tx_bytes[15:0] +
-                (bit<32>)hdr.hpcc_int.timestamp_ns[63:48] +
-                (bit<32>)hdr.hpcc_int.timestamp_ns[47:32] +
-                (bit<32>)hdr.hpcc_int.timestamp_ns[31:16] +
-                (bit<32>)hdr.hpcc_int.timestamp_ns[15:0] +
-                (bit<32>)hdr.hpcc_int.capacity_bytes_per_sec[63:48] +
-                (bit<32>)hdr.hpcc_int.capacity_bytes_per_sec[47:32] +
-                (bit<32>)hdr.hpcc_int.capacity_bytes_per_sec[31:16] +
-                (bit<32>)hdr.hpcc_int.capacity_bytes_per_sec[15:0] +
-                (bit<32>)hdr.hpcc_int.reserved;
-            int_sum = (int_sum & 32w0xffff) + (int_sum >> 16);
-            int_sum = (int_sum & 32w0xffff) + (int_sum >> 16);
-            int_sum = (int_sum & 32w0xffff) + (int_sum >> 16);
-            hdr.hpcc_int.checksum_compensation = (bit<16>)~int_sum;
+            hdr.hpcc_int.timestamp_ns = hpcc_timestamp_ns;
+            hdr.hpcc_int.capacity_bytes_per_sec = hpcc_capacity_bytes_per_sec;
+            hdr.hpcc_int.reserved = 16w0;
+            eg_md.hpcc_checksum_update = 1;
         }
     }
 }

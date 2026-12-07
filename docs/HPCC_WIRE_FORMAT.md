@@ -74,3 +74,51 @@ record in ACK. ACK telemetry is not appended or rewritten by the switch.
 - `capacity_bytes_per_sec` is used with `queue_bytes` and byte-counter
   differences; the sender must keep the units consistent when calculating
   utilization.
+
+## Host reference implementation
+
+`hpcc/host/hpcc_host.py` is a standard-library-only sender and receiver for this
+wire format. The sender transmits fixed 1200-byte DATA payloads (zero-padded in
+the final segment), tracks cumulative ACKs, buffers out-of-order segments at
+the receiver, retries the oldest outstanding segment on timeout, and verifies
+received bytes against a deterministic per-flow pattern. Each ACK echoes the
+DATA INT slot, which the sender uses for single-hop feedback. The operating
+system validates the UDP checksum; the P4 INT compensation keeps that checksum
+unchanged when telemetry is inserted.
+
+The sender starts with `Winit = (NIC_bps / 8) * base_RTT`, paces at `W / T`,
+and uses the peak per-ACK utilization within each RTT epoch. For an epoch with
+`U > eta`, it sets `W = max(WAI, Wref * max(2^-maxStage, eta/U))`; otherwise
+it sets `W = Wref + WAI`. Defaults are `eta=0.95`, `maxStage=5`, and
+`WAI=1200` bytes (one DATA payload); tune `--wai-bytes` for the expected
+concurrent-flow count. `--base-rtt-us` should be set from an idle-path RTT
+measurement; the default 250 us is a starting point, not a measured invariant.
+The telemetry estimator samples each `(switch_id, egress_port, queue_id)`
+independently and rejects out-of-order timestamps or gaps above one second.
+
+Example on H3, expecting one 1 MiB flow:
+
+```sh
+python3 hpcc/host/hpcc_host.py receive --bind 0.0.0.0 --bytes 1048576 --flows 1
+```
+
+Then on H1:
+
+```sh
+python3 hpcc/host/hpcc_host.py send 192.168.3.2 --bind 192.168.1.2 \
+  --bytes 1048576 --base-rtt-us 250 --wai-bytes 1200
+```
+
+For concurrent flows, start a receiver with `--flows N` and start N sender
+processes with distinct flow IDs (or let each sender generate one). The receiver
+exits only after all expected flows complete. Port 50000 must be available.
+
+The focused host tests run with:
+
+```sh
+python3 -m unittest discover -s hpcc/host -p 'test_*.py' -v
+```
+
+A loopback test covers host transport and payload verification only; it does
+not validate switch loading, INT field values, hardware checksums, or live
+congestion response. Do not treat it as an end-to-end hardware result.
