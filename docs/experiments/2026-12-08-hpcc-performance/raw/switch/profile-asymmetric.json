@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "created_epoch": 1796724778.1420224,
+  "pipeline": "hpcc_int",
+  "device_id": 0,
+  "address": "127.0.0.1:50052",
+  "ports": [
+    {
+      "host": "h1",
+      "dev_port": 132,
+      "pipe_id": 1,
+      "shape": {
+        "max_rate": 1000781,
+        "max_burst_size": 9216,
+        "provisioning": "UPPER"
+      },
+      "sched": {
+        "max_rate_enable": true
+      }
+    },
+    {
+      "host": "h2",
+      "dev_port": 133,
+      "pipe_id": 1,
+      "shape": {
+        "max_rate": 1500218,
+        "max_burst_size": 9216,
+        "provisioning": "UPPER"
+      },
+      "sched": {
+        "max_rate_enable": true
+      }
+    },
+    {
+      "host": "h3",
+      "dev_port": 134,
+      "pipe_id": 1,
+      "shape": {
+        "max_rate": 2001562,
+        "max_burst_size": 9216,
+        "provisioning": "UPPER"
+      },
+      "sched": {
+        "max_rate_enable": true
+      }
+    }
+  ],
+  "int_capacity": [
+    {
+      "data": {
+        "capacity_bytes_per_sec": 125097625,
+        "action_name": "SwitchEgress.ai_set_hpcc_capacity",
+        "is_default_entry": false
+      },
+      "key": {
+        "eg_intr_md.egress_port": {
+          "value": 132
+        }
+      }
+    },
+    {
+      "data": {
+        "capacity_bytes_per_sec": 187527250,
+        "action_name": "SwitchEgress.ai_set_hpcc_capacity",
+        "is_default_entry": false
+      },
+      "key": {
+        "eg_intr_md.egress_port": {
+          "value": 133
+        }
+      }
+    },
+    {
+      "data": {
+        "capacity_bytes_per_sec": 250195250,
+        "action_name": "SwitchEgress.ai_set_hpcc_capacity",
+        "is_default_entry": false
+      },
+      "key": {
+        "eg_intr_md.egress_port": {
+          "value": 134
+        }
+      }
+    }
+  ],
+  "epoch": 1796724778.1456053
+}

@@ -1,0 +1,54 @@
+{
+  "name": "p4-101-three-host",
+  "pipeline": "simple_forward",
+  "bfrt_address": "127.0.0.1:50052",
+  "device_id": 0,
+  "hosts": {
+    "h1": {
+      "ip": "192.168.1.2",
+      "prefix": 24,
+      "gateway": "192.168.1.1",
+      "interface": "eth0",
+      "mac": "02:00:00:00:00:01",
+      "front_port": "9/0",
+      "dev_port": 132,
+      "pipe_id": 1
+    },
+    "h2": {
+      "ip": "192.168.2.2",
+      "prefix": 24,
+      "gateway": "192.168.2.1",
+      "interface": "eth0",
+      "mac": "02:00:00:00:00:02",
+      "front_port": "9/1",
+      "dev_port": 133,
+      "pipe_id": 1
+    },
+    "h3": {
+      "ip": "192.168.3.2",
+      "prefix": 24,
+      "gateway": "192.168.3.1",
+      "interface": "eth0",
+      "mac": "02:00:00:00:00:03",
+      "front_port": "9/2",
+      "dev_port": 134,
+      "pipe_id": 1
+    }
+  },
+  "shaping_profiles": {
+    "symmetric-2g": {
+      "h1": 2000000,
+      "h2": 2000000,
+      "h3": 2000000
+    },
+    "asymmetric": {
+      "h1": 1000000,
+      "h2": 1500000,
+      "h3": 2000000
+    }
+  },
+  "rate_unit": "kbps",
+  "burst_bytes": 9216,
+  "start_tolerance_seconds": 1.0,
+  "notes": "Existing hosts only. Profiles are proposed test settings, not live state. Verify shared trunk/CPU capacity before use."
+}

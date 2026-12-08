@@ -1,0 +1,25 @@
+{
+  "matched_triplets": 100,
+  "hpcc_completed_flows": 30040,
+  "hpcc_retransmissions": 405,
+  "hpcc_host_rcvbuf_drops": 343,
+  "hpcc_checksum_errors": 0,
+  "fairness_medians": {
+    "cubic": {
+      "jain": 0.9781987292565585,
+      "sum_goodput_mbps": 1884.3032904105107,
+      "retrans": 173.0
+    },
+    "dctcp": {
+      "jain": 0.9983204904270049,
+      "sum_goodput_mbps": 1618.8925410702839,
+      "retrans": 0.0
+    },
+    "hpcc": {
+      "jain": 0.999585816101928,
+      "sum_goodput_mbps": 1674.9941426722407,
+      "retrans": 0.0
+    }
+  },
+  "figures": 30
+}
