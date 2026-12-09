@@ -131,4 +131,4 @@ time_s,id,acked,window_bytes,rate_Bps,utilization,queue_cells,capacity_Bps,retra
 - BFRT 原始采样及转换后的 CSV；若有 INT control trace，保留原始文件并记录来源 Host、run ID 和字段说明；
 - PNG/PDF 图及图注，说明观测点、时间基准、桶宽、单位、丢包/缺失和聚合方法。
 
-复核时确认：ECN 协商有效；捕获确实覆盖完整 workload；CE/ECE 方向和过滤条件正确；tcpdump kernel drop 为零（否则显著标注）；所有曲线使用相同 run 内的相对时间；CE 事件、ACK-carried INT 样本、BFRT 队列占用分开标注。完成前先核对文件哈希与 run 配置，不覆盖既有原始证据。\n
+复核时确认：ECN 协商有效；捕获确实覆盖完整 workload；CE/ECE 方向和过滤条件正确；tcpdump kernel drop 为零（否则显著标注）；所有曲线使用相同 run 内的相对时间；CE 事件、ACK-carried INT 样本、BFRT 队列占用分开标注。完成前先核对文件哈希与 run 配置，不覆盖既有原始证据。
