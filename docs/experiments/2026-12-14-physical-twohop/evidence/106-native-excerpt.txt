@@ -1,0 +1,3 @@
+  pci_sysfs_str : /sys/devices/pci0000:00/0000:00:10.0/0000:08:00.0
+ASIC detected at PCI /sys/class/bf/bf0/device
+ERROR: must run sudo for DMA allocation
