@@ -1,0 +1,17 @@
+.build/
+runs/
+inbox/
+__pycache__/
+*.pyc
+/plans
+/agent.py
+/campaign.py
+/link.py
+/window.py
+/control.py
+/switch.c
+/perf630.p4
+/tcp_replay.py
+/hpcc_630.cpp
+/bootstrap.py
+/build.sh

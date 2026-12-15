@@ -1,0 +1,17 @@
+{
+  "rounds": 630,
+  "triples": 210,
+  "failures": [
+    "r146-1",
+    "r236-1"
+  ],
+  "complete": true,
+  "flows": 180300,
+  "bytes": 153854886960,
+  "workers": 1890,
+  "variants": {
+    "spin": 210,
+    "queue": 210,
+    "fast": 210
+  }
+}
