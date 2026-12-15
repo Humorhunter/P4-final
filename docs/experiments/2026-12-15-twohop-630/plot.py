@@ -223,6 +223,50 @@ def swap(out,src):
     save(fig,out/'swap.png')
 
 
+def destinations(out,src,rows):
+    chosen={r['order']:r for r in rows if r['scenario'] in ('alltoall','hotspot') and
+            r['bottleneck_hop']=='1' and r['dataset']=='WebSearch' and r['seed_or_repeat']=='11'}
+    if len(chosen)!=6:
+        return
+    series=defaultdict(list)
+    with gzip.open(src/'queues.csv.gz','rt') as f:
+        for r in csv.DictReader(f):
+            row=chosen.get(r['order'])
+            if row and r['hop']=='2' and r['interval_s'] and float(r['time_s'])>0:
+                t,dt=float(r['time_s']),float(r['interval_s'])
+                if r['active']=='1':
+                    series[row['scenario'],row['algorithm'],int(r['dst'])].append(
+                        (t-dt/2,int(r['delta_bytes'])*8e-9/dt))
+    fig,axes=plt.subplots(3,2,figsize=(12.6,8.2),sharex='col',sharey=True)
+    fig.subplots_adjust(top=.76,bottom=.117,left=.093,right=.965,hspace=.28,wspace=.13)
+    title(fig,'Traffic by destination','WebSearch, seed 11. Hop 1 is shaped at 2 Gbps per destination. Time scales differ across the columns.')
+    colors=('#4858A3','#007F72','#D85C1E')
+    handles=[Line2D([],[],color=color,label='H%d  /  port %d'%(h,h+131),lw=1.8)
+             for h,color in enumerate(colors,1)]
+    fig.legend(handles=handles,ncols=3,loc='upper right',frameon=False,bbox_to_anchor=(.974,.858))
+    for j,c in enumerate(CC):
+        for k,scene in enumerate(('alltoall','hotspot')):
+            ax=axes[j,k]
+            grid(ax)
+            if not j:
+                ax.set_title(['All-to-all','Moving hotspot'][k],loc='left',weight='bold',size=11)
+            if not k:
+                ax.set_ylabel(c.upper()+'\\nEgress (Gbps)')
+            if j==2:
+                ax.set_xlabel('Seconds from scheduled start')
+            if k:
+                for t in (2,4):
+                    ax.axvline(t,color=MUTED,ls=':',lw=.8)
+            for h in (1,2,3):
+                x,y=zip(*series[scene,c,h])
+                ax.plot(x,y,color=colors[h-1],lw=1.45,marker='.',ms=2.6)
+            ax.set_ylim(bottom=0)
+            ax.set_xlim(left=0)
+    fig.text(.06,.028,'P4-101   /   interval rates from second-hop byte counters     •     includes ACKs and headers     •     dotted lines at 2 s and 4 s',
+             fontsize=9,color=MUTED)
+    save(fig,out/'destinations.png')
+
+
 def main(src,out):
     rows=read(src/'rounds.csv')
     out.mkdir(exist_ok=True,parents=True)
@@ -242,6 +286,7 @@ def main(src,out):
     fair(out,rows)
     queue(out,src,rows)
     swap(out,src)
+    destinations(out,src,rows)
     print('figures',len(list(out.glob('*.png'))))
 
 

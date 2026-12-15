@@ -10,9 +10,33 @@ from audit import BASE,CC,group,write_csv,check
 
 def compare(src):
     groups=defaultdict(dict)
+    ports=[]
+    sparse=[]
+    pressure=[]
+    detail=['order','scenario','dataset','seed_or_repeat','bottleneck_hop','algorithm',
+            'h1_rcvbuf','h2_rcvbuf','h3_rcvbuf','udp_rcvbuf','retransmissions','affected',
+            'fct_p99_ms','goodput_gbps']
     for r in csv.DictReader((src/'rounds.csv').open()):
+        if int(r['udp_rcvbuf']):
+            pressure.append({k:r[k] for k in detail})
+        if int(r['peak_observations'])<10:
+            sparse.append({k:r[k] for k in ('order','scenario','dataset','seed_or_repeat',
+                          'bottleneck_hop','algorithm','batch_s','peak_observations','max_gap_ms')})
+        for d in (1,2,3):
+            columns=['h%d_hop%d_'%(d,hop) for hop in (1,2)]
+            a,b=[int(r[key+'bytes']) for key in columns]
+            check(a>0 and b>0,'missing active port',r['order'],d)
+            ports.append(dict(order=r['order'],scenario=r['scenario'],dataset=r['dataset'],
+                              seed=r['seed_or_repeat'],slow=r['bottleneck_hop'],algorithm=r['algorithm'],
+                              dst=d,hop1_bytes=a,hop2_bytes=b,delta_bytes=a-b,
+                              hop1_kbps=r[columns[0]+'kbps'],hop2_kbps=r[columns[1]+'kbps'],
+                              hop1_gbps=r[columns[0]+'gbps'],hop2_gbps=r[columns[1]+'gbps']))
         if r['scenario']!='fairness':
             groups[group(r)][r['algorithm']]=r
+    write_csv(src/'ports.csv',ports)
+    write_csv(src/'host_pressure.csv',pressure,detail)
+    write_csv(src/'sparse_queue_samples.csv',sparse,['order','scenario','dataset','seed_or_repeat',
+              'bottleneck_hop','algorithm','batch_s','peak_observations','max_gap_ms'])
     complete=[g for g in groups.values() if set(g)==set(CC)]
     results=[]
     for scene in ('all','fanin','burst','alltoall','hotspot','asymmetric'):
