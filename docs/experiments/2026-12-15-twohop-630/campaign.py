@@ -5,12 +5,14 @@ import fcntl
 import io
 import json
 from pathlib import Path
+import sys
 import time
 import traceback
 import zlib
 
 from control import session, DUAL, Meter, require, configure, stats
 from link import Link, digest, encode
+from flow_panel import LivePanel
 
 HOSTS=(1,2,3)
 PLAN=Path('planned-rounds.csv')
@@ -83,8 +85,11 @@ def validate(row,desc,archive,profile):
     return dict(count=len(tx),bytes=sum(tx.values()))
 
 
-def run(g,b,meter,link,row,folder):
+def run(g,b,meter,link,row,folder,watch_flow=None):
     n=int(row['order'])
+    if watch_flow is not None:
+        require(n==131 and row['algorithm']=='hpcc' and watch_flow in (1,2),
+                'live panel requires HPCC fairness order 131 and flow 1 or 2')
     folder.mkdir()
     job=folder.name
     shape=configure(g,b,'first' if row['bottleneck_hop']=='1' else 'second',
@@ -94,18 +99,26 @@ def run(g,b,meter,link,row,folder):
     epoch=time.time()+.50
     meta=dict(job=job,plan=row,profile=shape,sync=sync,epoch=epoch,pre=stats(g,b))
     (folder/'meta.json').write_bytes(encode(meta))
-    starts={i:link.json(i,'start',job,n,epoch+sync[i][1]) for i in HOSTS}
+    queue_idx=196 if row['bottleneck_hop']=='1' else 134
+    panel=LivePanel(watch_flow,3-watch_flow,queue_idx) if watch_flow is not None else None
+    op='start_live' if panel else 'start'
+    starts={i:link.json(i,op,job,n,epoch+sync[i][1]) for i in HOSTS}
     points=[]
     desc={}
     queries=[]
     next_poll=epoch+.28
     next_sample=epoch-.12
     pending=set(HOSTS)
+    latest_queue=None
+    next_panel=epoch-.12
     while pending:
         now=time.time()
         require(now<epoch+110,'worker timeout')
         if now>=next_sample:
-            points.append(meter.read())
+            sample=meter.read()
+            points.append(sample)
+            if panel:
+                latest_queue=sample[2].get(queue_idx)
             next_sample=now+.04
         if now>=next_poll:
             for i in sorted(pending):
@@ -115,6 +128,10 @@ def run(g,b,meter,link,row,folder):
                     desc[i]=state
                     pending.remove(i)
             next_poll=now+.25
+        if panel and now>=next_panel:
+            panel.poll(link,job)
+            print('\033[2J\033[H'+panel.render(now-epoch,latest_queue),end='',flush=True)
+            next_panel=now+.25
         time.sleep(max(0,min(.04,next_sample-time.time(),next_poll-time.time())))
     points.append(meter.read())
     snapshot=dict(post=stats(g,b),starts=starts,hosts=desc,queries=queries,points=points)
@@ -133,6 +150,10 @@ def run(g,b,meter,link,row,folder):
 
 
 def main(a):
+    if a.watch_flow is not None:
+        require(a.orders==[131] and a.watch_flow in (1,2),
+                '--watch-flow is supported for one order: 131 and flow ID 1 or 2')
+        require(sys.stdout.isatty(),'--watch-flow requires an interactive tmux terminal')
     root=Path('runs')/a.window
     require((root/'first.json').is_file() and not (root/'finish').exists(),'window closed')
     output=root/'records'
@@ -150,14 +171,14 @@ def main(a):
                     break
                 row=ROWS[n]
                 prefix='r%03d-'%n
-                if list(output.glob(prefix+'*/ok.json')):
+                if a.watch_flow is None and list(output.glob(prefix+'*/ok.json')):
                     continue
                 attempt=len(list(output.glob(prefix+'*')))+1
                 folder=output/(prefix+str(attempt))
                 print('START',time.strftime('%FT%T'),folder.name,row['scenario'],row['dataset'],
                       row['seed_or_repeat'],row['bottleneck_hop'],row['algorithm'],flush=True)
                 try:
-                    result=run(g,b,meter,link,row,folder)
+                    result=run(g,b,meter,link,row,folder,a.watch_flow)
                     print('OK',folder.name,result['count'],result['bytes'],result['samples'],flush=True)
                     failures=0
                 except Exception:
@@ -176,4 +197,5 @@ if __name__=='__main__':
     p.add_argument('window')
     p.add_argument('orders',nargs='*',type=int)
     p.add_argument('--stop-on-error',action='store_true')
+    p.add_argument('--watch-flow',type=int)
     main(p.parse_args())

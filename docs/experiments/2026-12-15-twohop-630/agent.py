@@ -1,6 +1,7 @@
 """One bounded worker per lab host. Only fixed experiment operations are accepted."""
 import csv
 import json
+import os
 from pathlib import Path
 import re
 import socket
@@ -56,7 +57,7 @@ class Worker:
         print('RESULT',self.desc,flush=True)
         self.proc=None
 
-    def start(self,job,order,epoch):
+    def start(self,job,order,epoch,live=False):
         if self.job==job:
             return dict(job=job,started=self.meta['started'])
         if self.proc or not re.fullmatch('[a-z][a-z0-9-]{1,38}',job):
@@ -79,8 +80,12 @@ class Worker:
         meta=dict(job=job,order=order,host=HOST,sha256=row['sha256'],algorithm=cc,
                   command=cmd,epoch=epoch,udp_begin=udp(),started=time.time())
         with (folder/'run.log').open('xb') as log:
+            env=None
+            if live:
+                env=os.environ.copy()
+                env['P4_LIVE_DEMO']='1'
             self.proc=subprocess.Popen(cmd,stdout=log,stderr=subprocess.STDOUT,
-                                       stdin=subprocess.DEVNULL)
+                                       stdin=subprocess.DEVNULL,env=env)
         self.deadline=time.monotonic()+limit+6
         self.meta=meta
         self.job,self.folder,self.archive=job,folder,None
@@ -94,7 +99,23 @@ class Worker:
         if op=='info':
             return encode(info())
         if op=='start':
-            return encode(self.start(*args))
+            return encode(self.start(*args,live=False))
+        if op=='start_live':
+            return encode(self.start(*args,live=True))
+        if op=='tail':
+            job,name,offset,limit=args
+            if self.job!=job or name not in ('hp-control.csv','hp-series.csv'):
+                raise ValueError('tail job or file')
+            offset,limit=int(offset),int(limit)
+            if offset<0 or limit<1:
+                raise ValueError('tail offset or limit')
+            path=self.folder/name
+            if not path.is_file():
+                return encode(dict(offset=offset,data=''))
+            with path.open('rb') as f:
+                f.seek(offset)
+                data=f.read(min(limit,500))
+            return encode(dict(offset=offset+len(data),data=data.decode('ascii')))
         if op=='status':
             if self.job!=args[0]:
                 raise ValueError('wrong job')

@@ -87,3 +87,7 @@ python3 -B -c 'from link import Link; link=Link(); print([link.json(i,"stop") fo
 ```
 
 6. 创建 `runs/session1/finish` 让窗口退出，等到 `BASELINE_RESTORED` 后核对 `before.json` 与 `after.json`、CPU 接口和 Host 互通。若只需归档，执行 `python3 -B archive.py pack`，该命令不会重跑实验。
+
+## Live flow panel
+
+See [LIVE-DEMO.md](LIVE-DEMO.md) for the opt-in tmux panel, deployment prerequisites, and safety checks.

@@ -8,6 +8,7 @@
 #include <chrono>
 #include <cmath>
 #include <cstring>
+#include <cstdlib>
 #include <algorithm>
 #include <fstream>
 #include <iostream>
@@ -107,7 +108,8 @@ int main(int argc,char**argv){try{
  series<<"time_s,id,received_bytes,acked_bytes,tx_packets,retransmissions,rx_packets,duplicates\n";
  out<<"id,src,dst,bytes,offset,started,ended,fct_ms,launch_delay_ms,acked,received,retransmissions,tx_packets,rx_packets,duplicates,int_samples,max_queue_cells,retrans_bytes,status\n";
  trace<<setprecision(12);series<<setprecision(12);out<<setprecision(12);
- double zero=mono()+(epoch-wall()),nextseries=zero,all_done=-1,nicnext=zero;
+ bool live=getenv("P4_LIVE_DEMO")!=nullptr;
+ double zero=mono()+(epoch-wall()),nextseries=zero,all_done=-1,nicnext=zero,nextflush=zero;
  uint64_t invalid=0,datacount=0,ackcount=0,senderrors=0;size_t rr=0;
  vector<Flow*> senders;for(auto&kv:fs)if(kv.second.src==host)senders.push_back(&kv.second);
  cerr<<"READY host="<<host<<" flows="<<fs.size()<<" rcvbuf="<<buffer<<" start="<<fixed<<setprecision(6)<<epoch<<endl;
@@ -177,6 +179,7 @@ int main(int argc,char**argv){try{
   }
   if(!senders.empty())rr=(rr+1)%senders.size();
   if(now>=nextseries && (fs.size()<=2||now-nextseries>=.039)){for(auto&kv:fs){auto&f=kv.second;if((f.src==host&&f.started>=0)||(f.dst==host&&f.rxpackets))series<<now-zero<<','<<f.id<<','<<f.received<<','<<f.acked<<','<<f.txpackets<<','<<f.retrans<<','<<f.rxpackets<<','<<f.duplicates<<'\n';}nextseries=now+.01;}
+  if(live&&now>=nextflush){trace.flush();series.flush();nextflush=now+.05;}
   bool done=true;for(auto&kv:fs){auto&f=kv.second;if(f.src==host ? (f.acked<f.bytes&&!f.failed) : f.received<f.bytes)done=false;}
   if(done){if(all_done<0)all_done=now;if(now-all_done>=2)break;}
   if(!work&&wake-now>.00005){pollfd poller{fd,POLLIN,0};poll(&poller,1,min(1,int((wake-now)*1000)));}
