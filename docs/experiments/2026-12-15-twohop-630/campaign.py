@@ -19,11 +19,13 @@ PLAN=Path('planned-rounds.csv')
 ROWS={int(r['order']):r for r in csv.DictReader(PLAN.open())}
 
 
-def preflight(link,out):
+def preflight(link,out,live=False):
     metadata={}
     for i in HOSTS:
         r=link.json(i,'info')
         require(r['plan']==digest(PLAN.read_bytes()) and r['host']==i,'worker mismatch')
+        if live:
+            require(r.get('live_snapshot')==1,'redeploy live agent on H%d'%i)
         metadata[i]=dict(info=r)
         for j in HOSTS:
             if i!=j:
@@ -110,7 +112,19 @@ def run(g,b,meter,link,row,folder,watch_flow=None):
     next_sample=epoch-.12
     pending=set(HOSTS)
     latest_queue=None
-    next_panel=epoch-.12
+    next_panel=epoch
+    queue_time=None
+    def show_panel():
+        panel.poll(link,job)
+        t=time.time()-epoch
+        frame=panel.snapshot(t,latest_queue,queue_time)
+        frame['terminal']=panel.render(t,latest_queue)
+        with (folder.parent/'panel.jsonl').open('ab') as log:
+            log.write(encode(frame)+b'\n')
+        print('\033[H'+''.join(line+'\033[K\n' for line in frame['terminal'].splitlines())
+              +'\033[J',end='',flush=True)
+    if panel:
+        print('\033[2J',end='',flush=True)
     while pending:
         now=time.time()
         require(now<epoch+110,'worker timeout')
@@ -119,6 +133,7 @@ def run(g,b,meter,link,row,folder,watch_flow=None):
             points.append(sample)
             if panel:
                 latest_queue=sample[2].get(queue_idx)
+                queue_time=(sample[0]+sample[1])*.5e-9-epoch
             next_sample=now+.04
         if now>=next_poll:
             for i in sorted(pending):
@@ -129,11 +144,18 @@ def run(g,b,meter,link,row,folder,watch_flow=None):
                     pending.remove(i)
             next_poll=now+.25
         if panel and now>=next_panel:
-            panel.poll(link,job)
-            print('\033[2J\033[H'+panel.render(now-epoch,latest_queue),end='',flush=True)
-            next_panel=now+.25
-        time.sleep(max(0,min(.04,next_sample-time.time(),next_poll-time.time())))
+            show_panel()
+            next_panel+=.25
+            if next_panel<=time.time():
+                next_panel=time.time()+.25
+        wait=min(next_sample,next_poll,next_panel) if panel else min(next_sample,next_poll)
+        time.sleep(max(0,min(.04,wait-time.time())))
     points.append(meter.read())
+    if panel:
+        sample=points[-1]
+        latest_queue=sample[2].get(queue_idx)
+        queue_time=(sample[0]+sample[1])*.5e-9-epoch
+        show_panel()
     snapshot=dict(post=stats(g,b),starts=starts,hosts=desc,queries=queries,points=points)
     (folder/'meter.z').write_bytes(zlib.compress(encode(snapshot)))
     archive={}
@@ -156,12 +178,14 @@ def main(a):
         require(sys.stdout.isatty(),'--watch-flow requires an interactive tmux terminal')
     root=Path('runs')/a.window
     require((root/'first.json').is_file() and not (root/'finish').exists(),'window closed')
-    output=root/'records'
-    output.mkdir(exist_ok=True)
+    demo=a.watch_flow is not None
+    run_id=time.time_ns()
+    output=root/'demo'/str(run_id) if demo else root/'records'
+    output.mkdir(exist_ok=True,parents=True)
     link=Link()
     with (root/'campaign.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        preflight(link,root/('preflight-%d.json'%time.time_ns()))
+        preflight(link,(output if demo else root)/('preflight-%d.json'%time.time_ns()),demo)
         with session(DUAL,16453) as (g,b):
             meter=Meter(g,b)
             failures=0
@@ -173,7 +197,7 @@ def main(a):
                 prefix='r%03d-'%n
                 if a.watch_flow is None and list(output.glob(prefix+'*/ok.json')):
                     continue
-                attempt=len(list(output.glob(prefix+'*')))+1
+                attempt=run_id if demo else len(list(output.glob(prefix+'*')))+1
                 folder=output/(prefix+str(attempt))
                 print('START',time.strftime('%FT%T'),folder.name,row['scenario'],row['dataset'],
                       row['seed_or_repeat'],row['bottleneck_hop'],row['algorithm'],flush=True)
@@ -189,7 +213,10 @@ def main(a):
                     if not (folder/'h3.z').is_file() or failures>=2 or a.stop_on_error:
                         raise
                 time.sleep(.15)
-    print('SAVED',len(list(output.glob('r*/ok.json'))),'of',len(ROWS),flush=True)
+    if demo:
+        print('DEMO SAVED',output,flush=True)
+    else:
+        print('SAVED',len(list(output.glob('r*/ok.json'))),'of',len(ROWS),flush=True)
 
 
 if __name__=='__main__':
