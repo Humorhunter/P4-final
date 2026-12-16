@@ -1,0 +1,12 @@
+link106.c: OK
+second106.p4: OK
+link106: OK
+runtime/share/p4/targets/tofino/second106.conf: OK
+runtime/share/tofinopd/second106/bf-rt.json: OK
+runtime/share/tofinopd/second106/pipe/context.json: OK
+runtime/share/tofinopd/second106/pipe/tofino.bin: OK
+ROUTE in=132 out=133 src=c0a80102 dst=c0a86a02 dmac=020000050002
+ROUTE in=133 out=132 src=c0a86a02 dst=c0a80102 dmac=8c1f64691f04
+ROUTE in=132 out=133 src=c0a80202 dst=c0a86a02 dmac=020000050002
+ROUTE in=133 out=132 src=c0a86a02 dst=c0a80202 dmac=8c1f64691f04
+CAPACITY egress=133 bytes_per_sec=1250000000

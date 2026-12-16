@@ -1,0 +1,9 @@
+VERIFIED all 6 host pairs with TTL 62, same plans and binary
+Subscribe attempt #1
+Subscribe response received 0
+Binding with p4_name perf630
+Binding with p4_name perf630 successful!!
+Received perf630 on GetForwarding on client 16453, device 0
+START 2026-12-16T08:10:42 r297-3 alltoall WebSearch 55 2 hpcc
+OK r297-3 300 604368160 105
+SAVED 645 of 645

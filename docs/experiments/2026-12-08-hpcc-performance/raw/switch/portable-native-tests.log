@@ -1,0 +1,2 @@
+clean flows 20 retransmissions 0
+loss flows 20 retransmissions 46

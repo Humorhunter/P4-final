@@ -1,0 +1,22 @@
+test_receiver_buffers_out_of_order_data_until_gap_fills (test_hpcc_host.LoopbackTests) ... receiver listening on 127.0.0.1:40888; expecting 1 flow(s)
+receiver complete flow=88 bytes=2400 sha256=f60b87d391106d99748b53d8bb84b215ab3a996f527dbf1ea72fbfbd2da7d0df
+ok
+test_receiver_replies_to_duplicate_after_completion (test_hpcc_host.LoopbackTests) ... receiver listening on 127.0.0.1:47221; expecting 1 flow(s)
+receiver complete flow=90 bytes=100 sha256=96f0c350b1b366b8cc8c74c37ffa9c35efd3af1d2e83b17c7aaf4f004610c71a
+ok
+test_reliable_udp_flow_completes_and_verifies_payload (test_hpcc_host.LoopbackTests) ... receiver listening on 127.0.0.1:54263; expecting 1 flow(s)
+receiver complete flow=1234 bytes=5003 sha256=c69b134ce06946e1efdd331cddb68a66c00ba2b182013cb4ed116619c85e4fcd
+ok
+test_sender_retransmits_after_dropped_first_packet (test_hpcc_host.LoopbackTests) ... ok
+test_ack_epoch_fast_reaction_and_idle_do_not_grow_reference (test_hpcc_host.ProtocolTests) ... ok
+test_ack_must_not_contain_application_data (test_hpcc_host.ProtocolTests) ... ok
+test_fixed_wire_layout_and_zero_padded_payload (test_hpcc_host.ProtocolTests) ... ok
+test_neutral_int_checksum_is_accepted (test_hpcc_host.ProtocolTests) ... ok
+test_out_of_order_telemetry_does_not_replace_baseline (test_hpcc_host.ProtocolTests) ... ok
+test_telemetry_counter_wrap_is_unwrapped (test_hpcc_host.ProtocolTests) ... ok
+test_valid_int_requires_neutral_checksum_compensation (test_hpcc_host.ProtocolTests) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 4.521s
+
+OK

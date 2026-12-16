@@ -1,0 +1,17 @@
+Subscribe attempt #1
+Subscribe response received 0
+Binding with p4_name perf630
+Binding with p4_name perf630 successful!!
+Received perf630 on GetForwarding on client 17351, device 0
+START 1 first cubic
+CAPTURED 1 160 291046
+START 2 first dctcp
+CAPTURED 2 160 1040127
+START 3 second cubic
+CAPTURED 3 160 321606
+START 4 second dctcp
+CAPTURED 4 168 817625
+{'order': 1, 'mode': 'first', 'algorithm': 'cubic', 'sniffer_drops': 0, 'data': 6555, 'NotECT': 6555, 'ECT0': 0, 'ECT1': 0, 'CE': 0, 'acks': 4109, 'ECE': 0, 'peak_196': 23997, 'peak_134': 124}
+{'order': 2, 'mode': 'first', 'algorithm': 'dctcp', 'sniffer_drops': 0, 'data': 23761, 'NotECT': 0, 'ECT0': 18755, 'ECT1': 0, 'CE': 5006, 'acks': 16034, 'ECE': 4310, 'peak_196': 1140, 'peak_134': 96}
+{'order': 3, 'mode': 'second', 'algorithm': 'cubic', 'sniffer_drops': 0, 'data': 8141, 'NotECT': 8141, 'ECT0': 0, 'ECT1': 0, 'CE': 0, 'acks': 3882, 'ECE': 0, 'peak_196': 1612, 'peak_134': 23621}
+{'order': 4, 'mode': 'second', 'algorithm': 'dctcp', 'sniffer_drops': 0, 'data': 19616, 'NotECT': 0, 'ECT0': 15562, 'ECT1': 0, 'CE': 4054, 'acks': 10715, 'ECE': 3040, 'peak_196': 247, 'peak_134': 1026}

@@ -1,3 +1,5 @@
+> **2026-12-08 最新结果：** [HPCC / CUBIC / DCTCP 性能报告](docs/experiments/2026-12-08-hpcc-performance/README.md)。已完成 100 轮 HPCC（30,040 条流）及三算法各 5 轮双长流测试；原始逐流数据、配置、图表及离线审计脚本均已归档。HPCC 为单跳 INT 用户态实验适配，跨协议结果需遵守报告的比较边界。下文“仅 smoke / 无 HPCC 性能”的说法属于历史状态。
+
 > **2026-12-02 最新交接：** [HANDOFF.md](HANDOFF.md)。P4-101 的 [200 轮报告和证据](docs/experiments/2026-12-02/README.md) 已归档；HPCC 尚无主机闭环。旧平台描述按最新交接与 WORKFLOW 第 10 节区分。
 
 # P4-104 操作手册与基础环境评估

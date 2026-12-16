@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>HPCC 双流实验 · P4-101</title>
+<style>
+:root{--a:#007861;--b:#345bc6;--line:#d8e1de;--ink:#162d31;--muted:#556b70;--bg:#fbfcfb;--q:#a34d17}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+main,header,section,.toolbar{max-width:1180px;margin:auto;padding:0 26px}
+header,.bar,.toolbar,.row,.flow,.charts,.property,.keys,.switch,.tools,button,.title{display:flex;align-items:center}
+header,.bar,.toolbar,.row,.property,.title{justify-content:space-between}
+header{height:74px}h1{font-size:22px;margin:0;font-weight:650}h2{font-size:17px;margin:0;font-weight:600}
+.mast{background:#133235;color:white}.mast small{color:#b7cdc8;font-size:14px;margin-left:16px}
+.blink{color:#a4edca;display:flex;align-items:center;gap:8px;font-size:14px}
+svg{display:block;width:18px;height:18px}
+.bar{min-height:64px;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:10px 0}
+button,select{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
+button{justify-content:center;gap:7px;white-space:nowrap;border-radius:5px;height:34px;min-width:34px;padding:0 10px;transition:background .12s}
+button:hover,select:hover{background:#e3eeea}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #62b8d0}
+.switch{background:#e9efed;border-radius:6px;gap:3px;padding:3px;font-size:14px;color:var(--muted)}
+.switch button{height:30px}
+.switch [aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 3px #0822221f}
+.flow{gap:14px;flex-wrap:wrap;font-weight:570}.flow svg{color:#829290}.slow{color:#97440b}
+.row{gap:20px;min-height:100px;border-bottom:1px solid var(--line);padding:18px 0}
+.device{color:var(--c);min-width:50px;font-size:23px;font-weight:690}
+.device span{display:block;color:var(--muted);font-size:13px;font-weight:500;white-space:nowrap}
+.progress{flex:1.3;min-width:182px;max-width:290px}
+.property{font-size:15px;gap:10px}.property strong{font-size:18px}.property output{color:var(--c)}
+.track{height:8px;margin:9px 0 5px;background:#e2eae8;overflow:hidden;border-radius:2px}
+.track div{height:100%;width:0;background:var(--c)}
+.data{flex:3;display:grid;grid-template-columns:1fr 1fr 1fr 1.2fr .58fr;gap:10px;text-align:right}
+small,.caption{font-size:13px;color:var(--muted)}
+.data b{display:block;font-weight:590;font-size:21px;line-height:1.6}
+.data div:first-child b{color:var(--c)}
+.keys{gap:12px;font-size:13px;flex-wrap:wrap}.keys b{display:inline-block;width:16px;height:3px;background:currentColor;margin-right:5px;vertical-align:middle}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 34px;padding:23px 0 10px;align-items:stretch}
+.charts .wide{grid-column:1/-1}
+figure{margin:0;min-width:0}.title{gap:8px;min-height:28px}
+canvas{width:100%;height:188px;display:block}
+figcaption{color:var(--muted);font-size:13px;line-height:1.7;min-height:27px}
+.toolbar{gap:12px;padding-top:15px;padding-bottom:12px;border-top:1px solid var(--line);font-size:14px}
+.toolbar button{padding:0 6px}.toolbar button:disabled,input:disabled,select:disabled{opacity:.5;cursor:default}
+#play{background:#16453e;color:white;width:39px;height:36px}#play:hover{background:var(--a)}#seek{width:100%;margin:0;accent-color:#007861;min-width:40px}
+.tools{gap:3px}.tools button svg{width:17px}select{border-radius:4px;padding:6px}
+time{font-family:Menlo,monospace;font-size:13px;white-space:nowrap}
+pre{overflow:auto;margin:0;padding:22px 16px;background:#15292d;color:#d3f3df;font:15px/1.6 Menlo,monospace;min-height:430px;border-radius:4px}
+#terminal{margin:16px 0}.done{color:var(--a)}.alert{color:#b02419}
+footer{font-size:13px;color:var(--muted);padding:5px 0 20px;display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
+[hidden]{display:none!important}
+@media(max-width:990px){.row{gap:14px}.data{gap:6px}.data b{font-size:18px}.data small{font-size:12px}.charts{gap:25px}.flow{font-size:14px;gap:8px}.progress{flex:1}.device{font-size:20px;min-width:36px}.mast small{margin-left:6px}.title{flex-wrap:wrap}.toolbar{gap:6px}}
+@media(max-width:810px){main,header,section,.toolbar{padding-left:16px;padding-right:16px}.bar{gap:8px}.row{flex-wrap:wrap;padding:14px 0;gap:10px}.data{flex-basis:100%;text-align:left}.progress{max-width:none}.device{min-width:46px}.charts{grid-template-columns:1fr;gap:18px;padding:12px 0 0}.charts .wide{grid-column:auto}canvas{height:156px}.data b{font-size:17px}.flow{gap:6px}.device span{font-size:12px}.mast small{display:none}h1{font-size:19px}header{height:57px}pre{font-size:12px}.toolbar{flex-wrap:wrap}.toolbar input{flex-basis:100%;order:-1;margin:6px 0}.caption{font-size:12px}.data div:last-child{text-align:right}.tools{gap:1px}.toolbar button{min-width:28px}.data small{display:block;min-height:20px}.title h2{font-size:16px}.flow{font-size:13px}time{font-size:12px}.blink{font-size:13px}}
+@media(max-width:500px){.flow{display:grid;grid-template-columns:auto 16px auto 16px auto;width:100%;justify-content:space-between;font-size:12px}.flow .fast{grid-column:3;grid-row:2}.flow .hideNarrow{display:none}.flow .sink{grid-column:5;grid-row:1/3}.flow .start{grid-row:1/3}.flow svg{grid-row:1/3;width:15px}.flow .ahead{grid-column:4}.data b{font-size:15px}.data small{font-size:11px}.data{grid-template-columns:1fr 1fr .92fr 1.2fr .55fr}.title h2{font-size:15px}.property strong{font-size:16px}.toolbar{gap:4px}.tools svg{width:15px}.keys{gap:8px}select{font-size:13px;padding:4px 2px}}
+</style></head><body>
+<div class="mast"><header><h1>HPCC 双流竞争 <small>P4-101　/　单机双跳　/　实验 131</small></h1>
+<div class="blink"><svg class="lucide lucide-activity" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></svg><span id="status">等待数据</span></div></header></div>
+<main><div class="bar">
+<div class="flow"><span class="start">H1 + H2</span><svg class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg><span class="slow">Q196 · 2.002 Gb/s</span><span class="hideNarrow"><svg class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span><span class="fast">Q134 · 4.003 Gb/s</span><span class="ahead"><svg class="lucide lucide-arrow-right" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span><span class="sink">H3</span></div>
+<div class="switch"><button id="graphs" aria-pressed="true" title="图表"><svg class="lucide lucide-chart-line" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="m19 9-5 5-4-4-3 3" /></svg>图表</button><button id="consoleTab" aria-pressed="false" title="原始终端输出"><svg class="lucide lucide-terminal" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polyline points="4 17 10 11 4 5" /><line x1="12" x2="20" y1="19" y2="19" /></svg>终端</button></div></div>
+<div id="board"><div id="rows"></div>
+<div class="charts">
+<figure class="wide"><div class="title"><h2>H3 实收速率 <small>Mb/s</small></h2><div class="keys"><span style="color:var(--a)"><b></b>流 1</span><span style="color:var(--b)"><b></b>流 2</span></div></div><canvas id="rates" aria-label="两条流的实际接收速率"></canvas><figcaption id="total"></figcaption></figure>
+<figure><div class="title"><h2>流 1 第一跳队列 <small>cells</small></h2><div class="keys" style="color:var(--a)"><span style="opacity:.5"><b></b>最小</span><span><b></b>平均</span><span style="opacity:.75"><b></b>最大</span></div></div><canvas id="queue1" aria-label="流 1 第一跳 INT 队列深度的最小、平均、最大"></canvas><figcaption id="q1cap"></figcaption></figure>
+<figure><div class="title"><h2>流 2 第一跳队列 <small>cells</small></h2><div class="keys" style="color:var(--b)"><span style="opacity:.5"><b></b>最小</span><span><b></b>平均</span><span style="opacity:.75"><b></b>最大</span></div></div><canvas id="queue2" aria-label="流 2 第一跳 INT 队列深度的最小、平均、最大"></canvas><figcaption id="q2cap"></figcaption></figure>
+<figure><div class="title"><h2>发送窗口对比 <small>KiB</small></h2><div class="keys"><span style="color:var(--a)"><b></b>流 1</span><span style="color:var(--b)"><b></b>流 2</span></div></div><canvas id="windows" aria-label="两条流的发送窗口"></canvas><figcaption id="wincap"></figcaption></figure>
+<figure><div class="title"><h2>两跳 INT 反馈对比 <small>cells · 平均</small></h2><div class="keys"><span style="color:var(--a)"><b></b>1 q1</span><span style="color:var(--a);opacity:.55"><b></b>1 q2</span><span style="color:var(--b)"><b></b>2 q1</span><span style="color:var(--b);opacity:.55"><b></b>2 q2</span></div></div><canvas id="intcmp" aria-label="两条流第一跳和第二跳 INT 队列反馈对比"></canvas><figcaption id="intcap"></figcaption></figure>
+</div></div><div id="terminal" hidden><pre id="term"></pre></div>
+</main>
+<div class="toolbar">
+<div class="tools"><button id="play" title="播放" aria-label="播放"><svg class="lucide lucide-play" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="6 3 20 12 6 21 6 3" /></svg></button>
+<button id="prev" title="上一帧" aria-label="上一帧"><svg class="lucide lucide-skip-back" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="19 20 9 12 19 4 19 20" /><line x1="5" x2="5" y1="19" y2="5" /></svg></button>
+<button id="next" title="下一帧" aria-label="下一帧"><svg class="lucide lucide-skip-forward" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="5 4 15 12 5 20 5 4" /><line x1="19" x2="19" y1="5" y2="19" /></svg></button></div>
+<input type="range" id="seek" value="0" min="0" max="1" step=".001" aria-label="回放进度">
+<time id="clock">00.00 / 00.00 s</time>
+<select id="speed" title="播放速度" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select>
+</div>
+<section><footer><span>每流 1 GiB　·　目标速率由发送窗口估算　·　实收速率由 H3 接收字节计算　·　INT 为最近 __WINDOW_MS__ ms 的 最小·平均·最大　·　__SMOOTH_NOTE__</span><span id="stamp"></span></footer></section>
+<script>
+'use strict';
+const frames=__OBSERVATIONS__, $=id=>document.getElementById(id);
+let live=__STREAM__, playing=false, t=0, point=-1, last=0, lastFrameAt=0;
+const keys=['1','2'], colors=['#007861','#345bc6'], end=()=>frames.at(-1)?.time_s??0;
+for(const k of keys){
+  const e=document.createElement('div');
+  e.className='row'; e.style.setProperty('--c',colors[+k-1]);
+  e.innerHTML='<div class="device">H'+k+'<span id="tag'+k+'"></span></div>'+
+    '<div class="progress"><div class="property"><strong id="size'+k+'"></strong><output id="pct'+k+'"></output></div>'+
+    '<div class="track"><div id="fill'+k+'"></div></div><small id="sample'+k+'"></small></div>'+
+    '<div class="data">'+['实收 Mb/s','目标 Mb/s','窗口 KiB','INT 1/2 最小·平均·最大','重传'].map((txt,i)=>'<div><small>'+txt+'</small><b id="field'+k+i+'"></b></div>').join('')+'</div>';
+  $('rows').appendChild(e);
+}
+const SMOOTH=__SMOOTH__;
+function smooth(raw) {
+  let acc=[];
+  return raw.map(v=>{
+    if(v==null){acc=[];return null;}
+    acc.push(v); if(acc.length>SMOOTH)acc.shift();
+    return acc.reduce((a,b)=>a+b,0)/acc.length;
+  });
+}
+function chart(name,series,floor,step,horizon) {
+  const el=$(name),w=el.clientWidth,h=el.clientHeight;
+  if(!w)return;
+  const dpr=window.devicePixelRatio||1;
+  el.width=w*dpr; el.height=h*dpr;
+  const c=el.getContext('2d'); c.scale(dpr,dpr);
+  const raw=series.map(([fn])=>frames.map(f=>{
+    const v=fn(f);return Number.isFinite(v)?v:null;
+  }));
+  const peak=Math.max(0,...raw.flat().filter(v=>v!=null));
+  const maxY=Math.max(floor,step*Math.ceil(peak/step));
+  const x=v=>44+v*(w-58)/horizon,y=v=>h-29-v*(h-51)/maxY;
+  c.font='12px Menlo, monospace'; c.textAlign='right'; c.fillStyle='#5a6d71';
+  for(const v of [0,maxY/2,maxY]){
+    c.fillText(Math.round(v),36,y(v)+4); c.strokeStyle='#d7e2df'; c.lineWidth=1;
+    c.beginPath(); c.moveTo(x(0),y(v)); c.lineTo(w-14,y(v));c.stroke();
+  }
+  c.textAlign='center';
+  for(let n=0;n<=horizon;n+=horizon>18?5:3)c.fillText(n+'s',x(n),h-5);
+  series.forEach(([fn,color,dash],si)=>{
+    const graded=smooth(raw[si]);
+    c.beginPath(); c.lineWidth=2.6; c.lineJoin='round'; c.strokeStyle=color;
+    c.setLineDash(dash||[]);
+    let prev=false,z;
+    for(let j=0;j<=point && j<frames.length;j++){
+      const v=graded[j];
+      if(v==null){prev=false;continue;}
+      z=[x(frames[j].time_s),y(v)];
+      if(prev)c.lineTo(...z);else c.moveTo(...z);prev=true;
+    }
+    c.stroke();
+    c.setLineDash([]);
+    if(z){c.fillStyle=color;c.beginPath();c.arc(...z,3.5,0,2*Math.PI);c.fill();}
+  });
+}
+const show=(id,str)=>$(id).textContent=str;
+const fmt=(n,d=1)=>Number.isFinite(n)?n.toFixed(d):'–';
+const num=v=>{const n=+v;return Number.isFinite(n)?n:null;};
+const qstat=(f,k,hop,field)=>{
+  const g=f.int_stats?.[k]?.[hop];
+  if(g)return num(g[field]);
+  return num(f.senders?.[k]?.[hop]);
+};
+const qavg=(f,k,hop)=>{
+  const g=f.int_stats?.[k]?.[hop];
+  if(g&&num(g.avg)!=null)return num(g.avg);
+  return num(f.senders?.[k]?.[hop]);
+};
+const win=(f,k)=>{const v=num(f.senders?.[k]?.window_bytes);return v==null?null:v/1024;};
+function refresh(force=false){
+  const n=frames.findLastIndex(f=>f.time_s<=t+.0001);
+  const ix=Math.max(n,0);
+  $('seek').max=end()||1; $('seek').value=t;
+  show('clock',fmt(t,2)+(live?' s':' / '+fmt(end(),2)+' s'));
+  if(!force && ix===point)return;
+  point=ix;
+  const f=frames[ix]||{time_s:0,senders:{},receivers:{},goodput_mbps:{},target:1,errors:[]};
+  show('term',f.terminal||'Waiting for P4-101 ...');
+  const stamp=[], rates=[];
+  for(const k of keys){
+    const s=f.senders[k], r=f.receivers[k];
+    const done=Number(s?.acked)===1073741824;
+    const bytes=Number(r?.received_bytes);
+    const pct=bytes*100/1073741824;
+    show('tag'+k,+k===f.target?'目标流':'竞争流');
+    show('size'+k,r?fmt(bytes/1048576)+' MiB':'待接收');
+    show('pct'+k,r?fmt(pct)+'%':'');
+    $('fill'+k).style.width=(pct||0)+'%';
+    const old=s&&!done&&f.time_s-Number(s.time_s)>.35;
+    const oldRx=r&&bytes<1073741824&&f.time_s-Number(r.time_s)>.35;
+    $('sample'+k).className=(old||oldRx)?'alert':done?'done':'';
+    show('sample'+k,s?((old||oldRx)?'采样滞后 · ':done?'已确认 · ':'确认采样 ')+fmt(+s.time_s,3)+' s':'等待 ACK');
+    const rate=r&&!oldRx?f.goodput_mbps[k]:null;
+    rates.push(rate);
+    const graded=f.int_stats?.[k];
+    const span=v=>v?fmt(+v.min,0)+'·'+fmt(+v.avg,1)+'·'+fmt(+v.max,0):'–';
+    const ints=graded?.q1_cells&&graded?.q2_cells
+      ?span(graded.q1_cells)+' / '+span(graded.q2_cells)
+      :s&&!old?s.q1_cells+' / '+s.q2_cells:'–';
+    const list=[fmt(rate),done?'完成':s&&!old?fmt(+s.rate_Bps*8e-6):'–',
+          s&&!old?fmt(+s.window_bytes/1024):'–',ints,s?.retransmissions??'–'];
+    list.forEach((x,j)=>show('field'+k+j,x));
+    if(r)stamp.push('流 '+k+' 于 '+fmt(+r.time_s,3)+' s');
+  }
+  const horizon=Math.max(15,Math.ceil(end()/3)*3);
+  chart('rates',[[row=>row.goodput_mbps?.['1'],colors[0]],
+                 [row=>row.goodput_mbps?.['2'],colors[1]]],2000,500,horizon);
+  const qseries=(k,color,shade)=>[
+    [row=>qstat(row,k,'q1_cells','min'),shade],
+    [row=>qstat(row,k,'q1_cells','avg'),color],
+    [row=>qstat(row,k,'q1_cells','max'),shade,[5,4]]];
+  chart('queue1',qseries('1',colors[0],'rgba(0,120,97,.40)'),100,100,horizon);
+  chart('queue2',qseries('2',colors[1],'rgba(52,91,198,.40)'),100,100,horizon);
+  chart('windows',[[row=>win(row,'1'),colors[0]],[row=>win(row,'2'),colors[1]]],50,25,horizon);
+  chart('intcmp',[[row=>qavg(row,'1','q1_cells'),colors[0]],
+                  [row=>qavg(row,'1','q2_cells'),colors[0],[5,4]],
+                  [row=>qavg(row,'2','q1_cells'),colors[1]],
+                  [row=>qavg(row,'2','q2_cells'),colors[1],[5,4]]],100,100,horizon);
+  const cap=(k,id)=>{
+    const g=f.int_stats?.[k]?.q1_cells,s=f.senders?.[k];
+    show(id,'流 '+k+' 第一跳：'+(g?('最小 '+fmt(+g.min,0)+' · 平均 '+fmt(+g.avg,1)+
+      ' · 最大 '+fmt(+g.max,0)+' cells · '+g.n+' 个样本/__WINDOW_MS__ ms'):
+      s?('当前 '+s.q1_cells+' cells（回放无聚合）'):'等待 INT 采样'));
+  };
+  cap('1','q1cap');cap('2','q2cap');
+  show('wincap','流 1 '+fmt(win(f,'1'))+' KiB　·　流 2 '+fmt(win(f,'2'))+' KiB（__WIN_NOTE__）');
+  show('intcap','平均反馈：流 1  q1 '+fmt(qavg(f,'1','q1_cells'))+' / q2 '+fmt(qavg(f,'1','q2_cells'))+
+    '　·　流 2  q1 '+fmt(qavg(f,'2','q1_cells'))+' / q2 '+fmt(qavg(f,'2','q2_cells'))+' cells');
+  const complete=keys.every(k=>+f.receivers[k]?.received_bytes===1073741824 && +f.senders[k]?.acked===1073741824);
+  show('total',complete?'H3 已收齐 2 GiB　·　最后确认 '+fmt(Math.max(...keys.map(k=>+f.senders[k].time_s)),3)+' s':
+    rates.every(Number.isFinite)?'合计  '+fmt(rates[0]+rates[1])+' Mb/s　'+stamp.join('，'):'等待连续两次接收采样');
+  show('stamp',f.errors?.length?'采集异常 '+f.errors.length+' 处':'第 '+(frames.length?point+1:0)+' 帧　/　'+frames.length);
+  $('prev').disabled=live||point===0; $('next').disabled=live||point>=frames.length-1;
+}
+function playingState(on){
+  playing=on; last=performance.now();
+  const ended=t>=end()&&end()>0;
+  $('play').innerHTML=on?'<svg class="lucide lucide-pause" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect x="14" y="4" width="4" height="16" rx="1" /><rect x="6" y="4" width="4" height="16" rx="1" /></svg>':ended?'<svg class="lucide lucide-rotate-ccw" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>':'<svg class="lucide lucide-play" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><polygon points="6 3 20 12 6 21 6 3" /></svg>';
+  $('play').title=on?'暂停':ended?'重播':'播放';$('play').setAttribute('aria-label',$('play').title);
+}
+function run(now){
+  if(playing&&!live) {
+    t=Math.min(end(),t+Math.max(0,now-last)*Number($('speed').value)/1000);
+    last=now; refresh();
+    if(t>=end())playingState(false);
+  }
+  requestAnimationFrame(run);
+}
+function seekTo(x){ t=Math.max(0,Math.min(end(),x));playingState(false);refresh(true); }
+$('seek').oninput=ev=>seekTo(+ev.target.value);
+$('play').onclick=()=>{if(!playing&&t>=end())t=0;playingState(!playing);refresh()};
+$('prev').onclick=()=>seekTo(frames[point-1].time_s);
+$('next').onclick=()=>seekTo(frames[point+1].time_s);
+function switchMode(terminal) {
+  $('consoleTab').setAttribute('aria-pressed',terminal); $('graphs').setAttribute('aria-pressed',!terminal);
+  $('board').hidden=terminal;$('terminal').hidden=!terminal;refresh(true);
+}
+$('graphs').onclick=()=>switchMode(false);$('consoleTab').onclick=()=>switchMode(true);
+window.addEventListener('resize',()=>refresh(true));
+document.addEventListener('keydown',e=>{
+  if(live||['INPUT','SELECT','BUTTON'].includes(e.target.tagName))return;
+  const action={ArrowRight:'next',ArrowLeft:'prev',Space:'play'}[e.code];
+  if(action){e.preventDefault();$(action).click()}
+});
+function state(){
+  show('status',live?(frames.length?'硬件实时采集':'等待硬件采集'):frames[0]?.source==='archived'?'历史实测回放':'硬件现场回放');
+  for(const k of ['play','speed','seek'])$(k).disabled=live;
+  refresh(true);
+}
+if(live){
+  const events=new EventSource('/frames');
+  const health=setInterval(()=>{
+    if(lastFrameAt && performance.now()-lastFrameAt>1500)show('status','采集暂停，等待新数据');
+  },500);
+  events.onmessage=e=>{const f=JSON.parse(e.data);if(f.time_s<=end()&&frames.length)return;
+    lastFrameAt=performance.now(); frames.push(f); t=end(); state()};
+  events.addEventListener('done',()=>{clearInterval(health);events.close();live=false;state();playingState(false)});
+  events.addEventListener('expired',()=>{
+    clearInterval(health);events.close();live=!frames.length;state();playingState(false);
+    show('status',frames.length?'采集超时 · 仅回放已收帧':'采集超时 · 未收到数据');
+  });
+  events.onerror=()=>{lastFrameAt=0;show('status','等待采集连接')};
+}else{playingState(true)}
+state(); requestAnimationFrame(run);
+</script>
+</body></html>
+<!--
+ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->

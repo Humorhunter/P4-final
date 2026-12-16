@@ -1,0 +1,25 @@
+VERIFIED all 6 host pairs with TTL 62, same plans and binary
+Subscribe attempt #1
+Subscribe response received 0
+Binding with p4_name perf630
+Binding with p4_name perf630 successful!!
+Received perf630 on GetForwarding on client 16453, device 0
+START 2026-12-15T16:32:06 r001-1 fanin WebSearch 11 1 hpcc
+OK r001-1 300 567987615 136
+START 2026-12-15T16:32:12 r002-1 fanin WebSearch 11 1 dctcp
+OK r002-1 300 567987615 74
+START 2026-12-15T16:32:16 r003-1 fanin WebSearch 11 1 hpcc
+OK r003-1 300 567987615 130
+START 2026-12-15T16:32:22 r121-1 fairness fixed 11 1 hpcc
+OK r121-1 2 2147483648 330
+START 2026-12-15T16:32:36 r122-1 fairness fixed 11 1 hpcc
+OK r122-1 2 2147483648 336
+START 2026-12-15T16:32:50 r123-1 fairness fixed 11 1 dctcp
+OK r123-1 2 2147483648 249
+START 2026-12-15T16:33:00 r271-1 alltoall WebSearch 11 2 hpcc
+OK r271-1 300 567987615 111
+START 2026-12-15T16:33:06 r272-1 alltoall WebSearch 11 2 dctcp
+OK r272-1 300 567987615 36
+START 2026-12-15T16:33:08 r273-1 alltoall WebSearch 11 2 hpcc
+OK r273-1 300 567987615 93
+SAVED 9 of 630

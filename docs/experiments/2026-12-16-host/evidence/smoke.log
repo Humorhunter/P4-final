@@ -1,0 +1,18 @@
+VERIFIED all 6 host pairs with TTL 62, same plans and binary
+legacy 1 READY host=1 flows=4 rcvbuf=425984 start=1797352284.897112
+DONE failures=0 invalid=0 send_errors=0 runtime=2.061647
+legacy 2 READY host=2 flows=4 rcvbuf=425984 start=1797352284.897198
+DONE failures=0 invalid=0 send_errors=0 runtime=2.057307
+legacy 3 READY host=3 flows=4 rcvbuf=425984 start=1797352284.897142
+DONE failures=0 invalid=0 send_errors=0 runtime=2.061692
+RECOVERED {'job': 'check-legacy-1797352284', 'delivered': 12587779, 'flows': 6, 'retransmissions': 57}
+fast 1 READY host=1 flows=4 rcvbuf=425984 start=1797352287.593725
+IO recv_calls=7505 rx=6968 ack_calls=423 ack_sent=3468 data_in=3498 tx_calls=3500 blocked=0
+DONE failures=0 invalid=0 send_errors=0 runtime=2.076723
+fast 2 READY host=2 flows=4 rcvbuf=425984 start=1797352287.593700
+IO recv_calls=9214 rx=6969 ack_calls=1092 ack_sent=3468 data_in=3498 tx_calls=3501 blocked=0
+DONE failures=0 invalid=0 send_errors=0 runtime=2.076552
+fast 3 READY host=3 flows=4 rcvbuf=425984 start=1797352287.593722
+IO recv_calls=12128 rx=6968 ack_calls=580 ack_sent=3467 data_in=3497 tx_calls=3556 blocked=0
+DONE failures=0 invalid=0 send_errors=0 runtime=2.075669
+RECOVERED {'job': 'check-fast-1797352287', 'delivered': 12587779, 'flows': 6, 'retransmissions': 64}

@@ -75,15 +75,20 @@ class ProtocolTests(unittest.TestCase):
         self.assertIsNone(estimator.observe(older))
         self.assertAlmostEqual(estimator.observe(newest), 1.0)
 
-    def test_window_updates_once_per_rtt_from_reference_window(self):
+    def test_ack_epoch_fast_reaction_and_idle_do_not_grow_reference(self):
         controller = HPCCWindow(8_000_000, 0.001, now=0.0)
-        self.assertAlmostEqual(controller.window, 1000.0)
-        controller.observe(0.5, 0.0)
-        controller.tick(0.001)
-        self.assertAlmostEqual(controller.window, 1080.0)
-        controller.observe(2.0, 0.001)
-        controller.tick(0.002)
-        self.assertAlmostEqual(controller.window, 1080.0 * 0.475)
+        controller.observe(2.0, ack_no=1200, next_seq=4800)
+        self.assertAlmostEqual(controller.window, 555.0)
+        reference = controller.reference_window
+        controller.observe(3.0, ack_no=2400, next_seq=4800)
+        self.assertLess(controller.window, reference)
+        self.assertEqual(controller.reference_window, reference)
+        window = controller.window
+        controller.tick(1000)
+        self.assertEqual(controller.window, window)
+        controller.observe(0.1, ack_no=6000, next_seq=7200)
+        self.assertEqual(controller.last_update_seq, 7200)
+        self.assertLessEqual(controller.pacing_rate, 1_000_000)
 
 
 class LoopbackTests(unittest.TestCase):
@@ -149,6 +154,24 @@ class LoopbackTests(unittest.TestCase):
         thread.join(timeout=3)
         self.assertFalse(thread.is_alive(), "receiver did not complete")
         self.assertEqual(failures, [])
+
+    def test_receiver_replies_to_duplicate_after_completion(self):
+        port = self.free_port()
+        done = []
+        thread = threading.Thread(target=lambda: done.append(receive_flows(
+            "127.0.0.1", port, 100, 1, timeout_seconds=3, linger_seconds=0.3)), daemon=True)
+        thread.start()
+        time.sleep(0.05)
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sender:
+            sender.settimeout(1)
+            data = encode_packet(DATA, 90, 0, 0, 100, zero_telemetry(), make_payload(90, 0, 100))
+            sender.sendto(data, ("127.0.0.1", port))
+            sender.recvfrom(2048)  # 模拟应用未收到首次完成 ACK。
+            time.sleep(0.1)
+            sender.sendto(data, ("127.0.0.1", port))
+            self.assertEqual(decode_packet(sender.recvfrom(2048)[0]).ack_no, 100)
+        thread.join(2)
+        self.assertEqual(len(done), 1)
 
     def test_sender_retransmits_after_dropped_first_packet(self):
         port = self.free_port()

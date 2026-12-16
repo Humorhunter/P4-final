@@ -108,7 +108,9 @@ def zero_telemetry() -> bytes:
 
 
 def make_payload(flow_id: int, seq_no: int, data_len: int) -> bytes:
-    body = bytes((flow_id + seq_no + offset) & 0xFF for offset in range(data_len))
+    start = (flow_id + seq_no) & 255
+    pattern = bytes(range(256))
+    body = (pattern[start:] + pattern * 5)[:data_len]
     return body.ljust(PAYLOAD_SIZE, b"\0")
 
 
@@ -122,6 +124,7 @@ class TelemetryEstimator:
     def __init__(self, base_rtt_seconds: float):
         self.base_rtt_seconds = base_rtt_seconds
         self.previous: Dict[Tuple[int, int, int], Telemetry] = {}
+        self.smoothed = {}
 
     def observe(self, sample: Telemetry) -> Optional[float]:
         if not sample.valid or sample.capacity_bytes_per_sec <= 0:
@@ -139,59 +142,55 @@ class TelemetryEstimator:
             return None
         byte_delta = (sample.tx_bytes - previous.tx_bytes) & TX_MASK
         tx_rate = byte_delta * 1_000_000_000 / elapsed_ns
-        queue_bytes = sample.queue_cells * 80
+        queue_bytes = min(previous.queue_cells, sample.queue_cells) * 80
         utilization = (queue_bytes /
                        (sample.capacity_bytes_per_sec * self.base_rtt_seconds)
                        + tx_rate / sample.capacity_bytes_per_sec)
-        return max(0.0, utilization)
+        weight = min(1.0, elapsed_ns / (self.base_rtt_seconds * 1e9))
+        value = self.smoothed.get(key, utilization)
+        value += weight * (utilization - value)
+        self.smoothed[key] = value
+        return max(0.0, value)
 
 
 class HPCCWindow:
-    """RTT-epoch HPCC window controller using per-ACK utilization samples."""
+    """按 ACK 序号区分完整更新与快速反馈；无反馈时不自行增窗。"""
 
-    def __init__(self, nic_bps: int, base_rtt_seconds: float,
-                 eta: float = 0.95, wai_bytes: float = 80.0, max_stage: int = 5,
-                 now: Optional[float] = None):
+    def __init__(self, nic_bps, base_rtt_seconds, eta=0.95,
+                 wai_bytes=80.0, max_stage=5, now=None):
         if nic_bps <= 0 or base_rtt_seconds <= 0 or not 0 < eta < 1:
             raise ValueError("invalid HPCC controller parameters")
         if wai_bytes <= 0 or max_stage < 1:
             raise ValueError("WAI and max-stage must be positive")
-        initial = nic_bps / 8 * base_rtt_seconds
-        self.window = max(wai_bytes, initial)
-        self.reference_window = self.window
-        self.nic_bps = nic_bps
-        self.rtt = base_rtt_seconds
-        self.eta = eta
-        self.wai = wai_bytes
-        self.max_stage = max_stage
-        self.round_started = time.monotonic() if now is None else now
-        self.round_peak_utilization = 0.0
+        self.nic_bps, self.rtt = nic_bps, base_rtt_seconds
+        self.eta, self.wai, self.max_stage = eta, wai_bytes, max_stage
+        self.maximum = nic_bps / 8 * base_rtt_seconds
+        self.window = self.reference_window = self.maximum
+        self.last_update_seq = 0
+        self.stage = 0
 
-    def observe(self, utilization: float, now: Optional[float] = None) -> None:
-        current = time.monotonic() if now is None else now
-        self.tick(current)
-        self.round_peak_utilization = max(self.round_peak_utilization, utilization)
-
-    def tick(self, now: Optional[float] = None) -> None:
-        current = time.monotonic() if now is None else now
-        rounds = int((current - self.round_started) / self.rtt)
-        for _ in range(max(0, rounds)):
-            peak = self.round_peak_utilization
-            if peak > self.eta:
-                # Limit any one RTT's decrease to 2**max_stage while using the
-                # worst per-ACK sample relative to the RTT reference window.
-                factor = max(2.0 ** -self.max_stage, self.eta / peak)
-                self.window = max(self.wai,
-                                  min(self.window, self.reference_window * factor))
-            else:
-                self.window = self.reference_window + self.wai
+    def observe(self, utilization, now=None, *, ack_no, next_seq):
+        full = ack_no > self.last_update_seq
+        factor = max(1e-12, utilization / self.eta)
+        if factor >= 1 or self.stage >= self.max_stage:
+            proposed = self.reference_window / factor + self.wai
+            stage = 0
+        else:
+            proposed = self.reference_window + self.wai
+            stage = self.stage + 1
+        self.window = min(self.maximum, max(min(self.wai, self.maximum), proposed))
+        if full:
             self.reference_window = self.window
-            self.round_peak_utilization = 0.0
-            self.round_started += self.rtt
+            self.stage = stage
+            self.last_update_seq = next_seq
+
+    def tick(self, now=None):
+        # 保留兼容接口；ACK 驱动的 HPCC 不依据空闲计时器增加窗口。
+        pass
 
     @property
-    def pacing_rate(self) -> float:
-        return max(1.0, self.window / self.rtt)
+    def pacing_rate(self):
+        return min(self.nic_bps / 8, max(1.0, self.window / self.rtt))
 
 
 @dataclass
@@ -224,6 +223,7 @@ def send_flow(destination: str, byte_count: int, port: int = UDP_PORT,
     base_rtt = base_rtt_us / 1_000_000
     destination_ip = socket.gethostbyname(destination)
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4 * 1024 * 1024)
     sock.bind((bind, 0))
     sock.setblocking(False)
     controller = HPCCWindow(nic_bps, base_rtt, eta, wai_bytes, max_stage)
@@ -253,7 +253,6 @@ def send_flow(destination: str, byte_count: int, port: int = UDP_PORT,
                     pending[next_seq] = PendingSegment(length, now)
                     next_seq += length
                     next_send_at = max(now, next_send_at) + length / controller.pacing_rate
-                    continue
 
             oldest_seq = next(iter(pending)) if pending else None
             timeout = 0.05
@@ -262,29 +261,35 @@ def send_flow(destination: str, byte_count: int, port: int = UDP_PORT,
             if next_seq < byte_count and (next_seq == acked or next_seq + min(PAYLOAD_SIZE, byte_count - next_seq) <= acked + controller.window):
                 timeout = min(timeout, max(0.0, next_send_at - now))
             readable, _, _ = select.select([sock], [], [], timeout)
-            if readable:
-                raw, peer = sock.recvfrom(65535)
+            # 每轮排空 ACK，再发下一包，避免饿死接收队列。
+            while readable:
+                try:
+                    raw, peer = sock.recvfrom(65535)
+                except BlockingIOError:
+                    break
                 try:
                     packet = decode_packet(raw)
                 except ValueError as exc:
                     print(f"sender: ignored malformed datagram: {exc}", file=sys.stderr)
                     continue
-                if peer[1] != port or packet.packet_type != ACK or packet.flow_id != flow_id:
+                if peer != (destination_ip, port) or packet.packet_type != ACK or packet.flow_id != flow_id:
                     continue
-                utilization = estimator.observe(packet.telemetry)
-                if utilization is not None:
-                    controller.observe(utilization, time.monotonic())
                 if (packet.ack_no > next_seq or packet.ack_no > byte_count
                         or packet.ack_no < acked
                         or (packet.ack_no != byte_count
                             and packet.ack_no % PAYLOAD_SIZE != 0)):
                     continue
+                if packet.seq_no >= next_seq or packet.seq_no % PAYLOAD_SIZE:
+                    continue
+                utilization = estimator.observe(packet.telemetry)
+                if utilization is not None:
+                    controller.observe(utilization, ack_no=packet.ack_no, next_seq=next_seq)
                 if packet.ack_no > acked:
                     acked = packet.ack_no
                     for seq in list(pending):
                         segment = pending[seq]
                         if seq + segment.data_len <= acked:
-                            if segment.retries == 0:
+                            if segment.retries == 0 and seq == packet.seq_no:
                                 sample_rtt = max(0.000001, time.monotonic() - segment.sent_at)
                                 if srtt is None:
                                     srtt = sample_rtt
@@ -324,18 +329,34 @@ class ReceiveFlow:
 
 
 def receive_flows(bind: str, port: int, flow_bytes: int, expected_flows: int,
-                  timeout_seconds: Optional[float] = None) -> Dict[int, str]:
+                  timeout_seconds: Optional[float] = None,
+                  linger_seconds: float = 2.0) -> Dict[int, str]:
     if not 1 <= port <= 65535 or flow_bytes <= 0 or expected_flows <= 0:
         raise ValueError("port, flow bytes, and expected flows must be positive")
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4 * 1024 * 1024)
     sock.bind((bind, port))
     sock.settimeout(timeout_seconds)
     flows: Dict[int, ReceiveFlow] = {}
     completed: Dict[int, str] = {}
     print(f"receiver listening on {bind}:{port}; expecting {expected_flows} flow(s)", flush=True)
     try:
-        while len(completed) < expected_flows:
-            raw, source = sock.recvfrom(65535)
+        # 完成后保留终态并重发累计 ACK，覆盖末次 ACK 丢失。
+        completed_at = None
+        while True:
+            if len(completed) == expected_flows:
+                if completed_at is None:
+                    completed_at = time.monotonic()
+                remaining = linger_seconds - (time.monotonic() - completed_at)
+                if remaining <= 0:
+                    break
+                sock.settimeout(remaining)
+            try:
+                raw, source = sock.recvfrom(65535)
+            except socket.timeout:
+                if completed_at is not None:
+                    break
+                raise
             try:
                 packet = decode_packet(raw)
             except ValueError as exc:

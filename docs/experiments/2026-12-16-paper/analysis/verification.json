@@ -1,0 +1,18 @@
+{
+  "binary": "d35612d10de498ac709e32617a1fc5e1d7b971d6356f32bee824e15a411020e8",
+  "base_rtt_us": 240,
+  "host_bundle": "2f233a06fa5c608c42f1e356bee87b0dbac82ff2b5fb66133b40e6020c5545fa",
+  "paired_wire_checks": 240,
+  "restore_verified": true,
+  "bytes": 202173269040,
+  "cdf": 180000,
+  "complete": true,
+  "failed_attempts": 2,
+  "flows": 180345,
+  "matched": 215,
+  "max_gap_ms": 177.7815818786621,
+  "min_observations": 1,
+  "pending": [],
+  "queue_rows": 318390,
+  "rounds": 645
+}

@@ -1,0 +1,9 @@
+VERIFIED all 6 host pairs with TTL 62, same plans and binary
+Subscribe attempt #1
+Subscribe response received 0
+Binding with p4_name perf630
+Binding with p4_name perf630 successful!!
+Received perf630 on GetForwarding on client 16453, device 0
+START 2026-12-15T13:02:49 r545-2 asymmetric FbHdp 11 2 hpcc
+OK r545-2 300 48353127 61
+SAVED 630 of 630

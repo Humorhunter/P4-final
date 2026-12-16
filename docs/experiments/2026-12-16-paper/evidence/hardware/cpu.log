@@ -1,0 +1,7 @@
+Subscribe attempt #1
+Subscribe response received 0
+Binding with p4_name perf630
+Binding with p4_name perf630 successful!!
+Received perf630 on GetForwarding on client 16612, device 0
+before {'$PORT_UP': False, '$PORT_ENABLE': True, '$FEC': 'BF_FEC_TYP_NONE', '$SPEED': 'BF_SPEED_10G', '$LOOPBACK_MODE': 'BF_LPBK_NONE', '$PORT_NAME': '21/0', '$AUTO_NEGOTIATION': 'PM_AN_DEFAULT', '$TX_MTU': 10240, '$RX_MTU': 10240}
+CPU_LINK_UP {'$PORT_UP': True, '$PORT_ENABLE': True, '$FEC': 'BF_FEC_TYP_NONE', '$SPEED': 'BF_SPEED_10G', '$LOOPBACK_MODE': 'BF_LPBK_NONE', '$PORT_NAME': '21/0', '$AUTO_NEGOTIATION': 'PM_AN_DEFAULT', '$TX_MTU': 10240, '$RX_MTU': 10240}

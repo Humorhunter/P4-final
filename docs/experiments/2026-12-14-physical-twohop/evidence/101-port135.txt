@@ -1,0 +1,34 @@
+Subscribe attempt #1
+Subscribe response received 0
+Binding with p4_name hpcc_int
+Binding with p4_name hpcc_int successful!!
+Received hpcc_int on GetForwarding on client 14210, device 0
+BASELINE {132: ('BF_SPEED_10G', 'BF_FEC_TYP_NONE', True, '9/0', True, 'BF_LPBK_NONE'), 133: ('BF_SPEED_10G', 'BF_FEC_TYP_NONE', True, '9/1', True, 'BF_LPBK_NONE'), 134: ('BF_SPEED_10G', 'BF_FEC_TYP_NONE', True, '9/2', True, 'BF_LPBK_NONE')}
+SPARE second=1 up=0
+SPARE second=2 up=1
+SPARE second=3 up=1
+SPARE second=4 up=1
+CARRIER_ONLY peer unknown
+OBSERVE epoch=1797263343 dev=135 rx=3 tx=0
+OBSERVE epoch=1797263344 dev=135 rx=5 tx=0
+OBSERVE epoch=1797263353 dev=135 rx=5 tx=0
+OBSERVE epoch=1797263363 dev=135 rx=5 tx=0
+OBSERVE epoch=1797263366 dev=135 rx=8 tx=0
+OBSERVE epoch=1797263374 dev=135 rx=8 tx=0
+OBSERVE epoch=1797263377 dev=135 rx=11 tx=0
+OBSERVE epoch=1797263384 dev=135 rx=11 tx=0
+OBSERVE epoch=1797263394 dev=135 rx=11 tx=0
+OBSERVE epoch=1797263397 dev=135 rx=12 tx=0
+OBSERVE epoch=1797263404 dev=135 rx=12 tx=0
+OBSERVE epoch=1797263415 dev=135 rx=12 tx=0
+OBSERVE epoch=1797263425 dev=135 rx=12 tx=0
+OBSERVE epoch=1797263427 dev=135 rx=13 tx=0
+OBSERVE epoch=1797263435 dev=135 rx=13 tx=0
+OBSERVE epoch=1797263445 dev=135 rx=13 tx=0
+OBSERVE epoch=1797263456 dev=135 rx=13 tx=0
+OBSERVE epoch=1797263458 dev=135 rx=14 tx=0
+OBSERVE epoch=1797263466 dev=135 rx=14 tx=0
+OBSERVE epoch=1797263476 dev=135 rx=14 tx=0
+OBSERVE epoch=1797263486 dev=135 rx=14 tx=0
+OBSERVE epoch=1797263487 dev=135 rx=15 tx=0
+RESTORED [132, 133, 134]

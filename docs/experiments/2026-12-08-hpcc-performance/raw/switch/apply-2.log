@@ -1,0 +1,6 @@
+Subscribe attempt #1
+Subscribe response received 0
+Binding with p4_name hpcc_int
+Binding with p4_name hpcc_int successful!!
+Received hpcc_int on GetForwarding on client 8122, device 0
+[({'capacity_bytes_per_sec': 250195250, 'action_name': 'SwitchEgress.ai_set_hpcc_capacity', 'is_default_entry': False}, {'eg_intr_md.egress_port': {'value': 132}}), ({'capacity_bytes_per_sec': 250195250, 'action_name': 'SwitchEgress.ai_set_hpcc_capacity', 'is_default_entry': False}, {'eg_intr_md.egress_port': {'value': 133}}), ({'capacity_bytes_per_sec': 250195250, 'action_name': 'SwitchEgress.ai_set_hpcc_capacity', 'is_default_entry': False}, {'eg_intr_md.egress_port': {'value': 134}})]

@@ -1,0 +1,385 @@
+{
+  "point": [
+    1797352177366157005,
+    1797352177373707852,
+    {
+      "68": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "132": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "133": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "134": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "196": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "500": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "ports": {
+    "132": {
+      "$AUTO_NEGOTIATION": "PM_AN_DEFAULT",
+      "$FEC": "BF_FEC_TYP_NONE",
+      "$LOOPBACK_MODE": "BF_LPBK_NONE",
+      "$PORT_ENABLE": true,
+      "$PORT_NAME": "9/0",
+      "$PORT_UP": true,
+      "$RX_MTU": 10240,
+      "$SPEED": "BF_SPEED_10G",
+      "$TX_MTU": 10240
+    },
+    "133": {
+      "$AUTO_NEGOTIATION": "PM_AN_DEFAULT",
+      "$FEC": "BF_FEC_TYP_NONE",
+      "$LOOPBACK_MODE": "BF_LPBK_NONE",
+      "$PORT_ENABLE": true,
+      "$PORT_NAME": "9/1",
+      "$PORT_UP": true,
+      "$RX_MTU": 10240,
+      "$SPEED": "BF_SPEED_10G",
+      "$TX_MTU": 10240
+    },
+    "134": {
+      "$AUTO_NEGOTIATION": "PM_AN_DEFAULT",
+      "$FEC": "BF_FEC_TYP_NONE",
+      "$LOOPBACK_MODE": "BF_LPBK_NONE",
+      "$PORT_ENABLE": true,
+      "$PORT_NAME": "9/2",
+      "$PORT_UP": true,
+      "$RX_MTU": 10240,
+      "$SPEED": "BF_SPEED_10G",
+      "$TX_MTU": 10240
+    },
+    "64": {
+      "$AUTO_NEGOTIATION": "PM_AN_DEFAULT",
+      "$FEC": "BF_FEC_TYP_NONE",
+      "$LOOPBACK_MODE": "BF_LPBK_NONE",
+      "$PORT_ENABLE": true,
+      "$PORT_NAME": "21/0",
+      "$PORT_UP": false,
+      "$RX_MTU": 10240,
+      "$SPEED": "BF_SPEED_10G",
+      "$TX_MTU": 10240
+    }
+  },
+  "queues": {
+    "68": {
+      "cfg": {
+        "action_name": null,
+        "dwrr_weight": 1023,
+        "is_default_entry": false,
+        "max_priority": "LOW",
+        "max_rate_enable": false,
+        "min_priority": "LOW",
+        "min_rate_enable": false,
+        "scheduling_enable": true
+      },
+      "mapping": {
+        "action_name": null,
+        "dev_port": 68,
+        "ingress_qid_count": 4,
+        "ingress_qid_list": [
+          0,
+          8,
+          16,
+          24
+        ],
+        "ingress_qid_max": 32,
+        "is_default_entry": false,
+        "queue_nr": 0
+      },
+      "rate": {
+        "action_name": null,
+        "is_default_entry": false,
+        "max_burst_size": 16384,
+        "max_rate": 100040002,
+        "min_burst_size": 16384,
+        "min_rate": 0,
+        "provisioning": "UPPER",
+        "unit": "BPS"
+      }
+    },
+    "132": {
+      "cfg": {
+        "action_name": null,
+        "dwrr_weight": 1023,
+        "is_default_entry": false,
+        "max_priority": "LOW",
+        "max_rate_enable": false,
+        "min_priority": "LOW",
+        "min_rate_enable": false,
+        "scheduling_enable": true
+      },
+      "mapping": {
+        "action_name": null,
+        "dev_port": 132,
+        "ingress_qid_count": 4,
+        "ingress_qid_list": [
+          0,
+          8,
+          16,
+          24
+        ],
+        "ingress_qid_max": 32,
+        "is_default_entry": false,
+        "queue_nr": 0
+      },
+      "rate": {
+        "action_name": null,
+        "is_default_entry": false,
+        "max_burst_size": 16384,
+        "max_rate": 10003999,
+        "min_burst_size": 16384,
+        "min_rate": 0,
+        "provisioning": "UPPER",
+        "unit": "BPS"
+      }
+    },
+    "133": {
+      "cfg": {
+        "action_name": null,
+        "dwrr_weight": 1023,
+        "is_default_entry": false,
+        "max_priority": "LOW",
+        "max_rate_enable": false,
+        "min_priority": "LOW",
+        "min_rate_enable": false,
+        "scheduling_enable": true
+      },
+      "mapping": {
+        "action_name": null,
+        "dev_port": 133,
+        "ingress_qid_count": 4,
+        "ingress_qid_list": [
+          0,
+          8,
+          16,
+          24
+        ],
+        "ingress_qid_max": 32,
+        "is_default_entry": false,
+        "queue_nr": 0
+      },
+      "rate": {
+        "action_name": null,
+        "is_default_entry": false,
+        "max_burst_size": 16384,
+        "max_rate": 10003999,
+        "min_burst_size": 16384,
+        "min_rate": 0,
+        "provisioning": "UPPER",
+        "unit": "BPS"
+      }
+    },
+    "134": {
+      "cfg": {
+        "action_name": null,
+        "dwrr_weight": 1023,
+        "is_default_entry": false,
+        "max_priority": "LOW",
+        "max_rate_enable": false,
+        "min_priority": "LOW",
+        "min_rate_enable": false,
+        "scheduling_enable": true
+      },
+      "mapping": {
+        "action_name": null,
+        "dev_port": 134,
+        "ingress_qid_count": 4,
+        "ingress_qid_list": [
+          0,
+          8,
+          16,
+          24
+        ],
+        "ingress_qid_max": 32,
+        "is_default_entry": false,
+        "queue_nr": 0
+      },
+      "rate": {
+        "action_name": null,
+        "is_default_entry": false,
+        "max_burst_size": 16384,
+        "max_rate": 10003999,
+        "min_burst_size": 16384,
+        "min_rate": 0,
+        "provisioning": "UPPER",
+        "unit": "BPS"
+      }
+    },
+    "196": {
+      "cfg": {
+        "action_name": null,
+        "dwrr_weight": 1023,
+        "is_default_entry": false,
+        "max_priority": "LOW",
+        "max_rate_enable": false,
+        "min_priority": "LOW",
+        "min_rate_enable": false,
+        "scheduling_enable": true
+      },
+      "mapping": {
+        "action_name": null,
+        "dev_port": 196,
+        "ingress_qid_count": 4,
+        "ingress_qid_list": [
+          0,
+          8,
+          16,
+          24
+        ],
+        "ingress_qid_max": 32,
+        "is_default_entry": false,
+        "queue_nr": 0
+      },
+      "rate": {
+        "action_name": null,
+        "is_default_entry": false,
+        "max_burst_size": 16384,
+        "max_rate": 100040002,
+        "min_burst_size": 16384,
+        "min_rate": 0,
+        "provisioning": "UPPER",
+        "unit": "BPS"
+      }
+    },
+    "500": {
+      "cfg": {
+        "action_name": null,
+        "dwrr_weight": 1023,
+        "is_default_entry": false,
+        "max_priority": "LOW",
+        "max_rate_enable": false,
+        "min_priority": "LOW",
+        "min_rate_enable": false,
+        "scheduling_enable": true
+      },
+      "mapping": {
+        "action_name": null,
+        "dev_port": 68,
+        "ingress_qid_count": 4,
+        "ingress_qid_list": [
+          1,
+          9,
+          17,
+          25
+        ],
+        "ingress_qid_max": 32,
+        "is_default_entry": false,
+        "queue_nr": 1
+      },
+      "rate": {
+        "action_name": null,
+        "is_default_entry": false,
+        "max_burst_size": 16384,
+        "max_rate": 100040002,
+        "min_burst_size": 16384,
+        "min_rate": 0,
+        "provisioning": "UPPER",
+        "unit": "BPS"
+      }
+    }
+  },
+  "shape": {
+    "132": [
+      {
+        "max_rate_enable": false,
+        "scheduling_speed": "BF_SPEED_10G"
+      },
+      {
+        "max_burst_size": 9216,
+        "max_rate": 10003999,
+        "provisioning": "UPPER",
+        "unit": "BPS"
+      }
+    ],
+    "133": [
+      {
+        "max_rate_enable": false,
+        "scheduling_speed": "BF_SPEED_10G"
+      },
+      {
+        "max_burst_size": 9216,
+        "max_rate": 10003999,
+        "provisioning": "UPPER",
+        "unit": "BPS"
+      }
+    ],
+    "134": [
+      {
+        "max_rate_enable": false,
+        "scheduling_speed": "BF_SPEED_10G"
+      },
+      {
+        "max_burst_size": 9216,
+        "max_rate": 10003999,
+        "provisioning": "UPPER",
+        "unit": "BPS"
+      }
+    ],
+    "196": [
+      {
+        "max_rate_enable": false,
+        "scheduling_speed": "BF_SPEED_100G"
+      },
+      {
+        "max_burst_size": 9216,
+        "max_rate": 100040002,
+        "provisioning": "UPPER",
+        "unit": "BPS"
+      }
+    ],
+    "68": [
+      {
+        "max_rate_enable": false,
+        "scheduling_speed": "BF_SPEED_100G"
+      },
+      {
+        "max_burst_size": 9216,
+        "max_rate": 100040002,
+        "provisioning": "UPPER",
+        "unit": "BPS"
+      }
+    ]
+  },
+  "stats": {
+    "132": [
+      4,
+      0
+    ],
+    "133": [
+      4,
+      0
+    ],
+    "134": [
+      4,
+      0
+    ]
+  },
+  "time_ns": 1797352177373718128
+}

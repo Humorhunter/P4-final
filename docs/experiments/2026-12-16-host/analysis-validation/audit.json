@@ -1,0 +1,18 @@
+{
+  "rounds": 630,
+  "triples": 210,
+  "failures": [
+    "r409-1",
+    "r535-1",
+    "r536-1"
+  ],
+  "complete": true,
+  "flows": 180300,
+  "bytes": 153854886960,
+  "workers": 1890,
+  "variants": {
+    "legacy": 210,
+    "dctcp": 210,
+    "queue": 210
+  }
+}

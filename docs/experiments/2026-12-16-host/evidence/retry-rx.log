@@ -1,0 +1,11 @@
+VERIFIED all 6 host pairs with TTL 62, same plans and binary
+Subscribe attempt #1
+Subscribe response received 0
+Binding with p4_name perf630
+Binding with p4_name perf630 successful!!
+Received perf630 on GetForwarding on client 16453, device 0
+START 2026-12-15T18:15:40 r146-2 fairness fixed 55 1 hpcc
+OK r146-2 2 2147483648 336
+START 2026-12-15T18:15:54 r236-2 burst AliStorage2019 55 2 hpcc
+OK r236-2 302 52261747 86
+SAVED 630 of 630

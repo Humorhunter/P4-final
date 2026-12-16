@@ -1,0 +1,46 @@
+perf630.p4: OK
+switch.c: OK
+.build/perf_switch: OK
+.build/perf630.conf: OK
+.build/bf-rt.json: OK
+.build/pipe/context.json: OK
+.build/pipe/tofino.bin: OK
+Subscribe attempt #1
+Subscribe response received 0
+Binding with p4_name hpcc_int
+Binding with p4_name hpcc_int successful!!
+Received hpcc_int on GetForwarding on client 15321, device 0
+IDLE_4S {'132': [0, 0], '133': [0, 0], '134': [1, 0]}
+VERIFIED baseline /home/cx-li23/p4-final/docs/experiments/2026-12-16-host/runs/session1/before.json
+SAFE_TO_SWITCH
+NEW_PID 136431
+Subscribe attempt #1
+Subscribe response received 0
+Binding with p4_name perf630
+Binding with p4_name perf630 successful!!
+Received perf630 on GetForwarding on client 15321, device 0
+COUNTERS (1797352177366157005, 1797352177373707852, {68: [0, 0, 0, 0], 500: [0, 0, 0, 0], 196: [0, 0, 0, 0], 132: [0, 0, 0, 0], 133: [0, 0, 0, 0], 134: [0, 0, 0, 0]})
+VERIFIED sample /home/cx-li23/p4-final/docs/experiments/2026-12-16-host/runs/session1/initial.json
+Subscribe attempt #1
+Subscribe response received 0
+Binding with p4_name perf630
+Binding with p4_name perf630 successful!!
+Received perf630 on GetForwarding on client 15321, device 0
+COUNTERS (1797352177712220791, 1797352177716671987, {68: [0, 0, 0, 0], 500: [0, 0, 0, 0], 196: [0, 0, 0, 0], 132: [0, 0, 0, 0], 133: [0, 0, 0, 0], 134: [0, 0, 0, 0]})
+VERIFIED first /home/cx-li23/p4-final/docs/experiments/2026-12-16-host/runs/session1/first.json
+EXPERIMENT_READY
+Subscribe attempt #1
+Subscribe response received 0
+Binding with p4_name perf630
+Binding with p4_name perf630 successful!!
+Received perf630 on GetForwarding on client 15321, device 0
+COUNTERS (1797361831535737794, 1797361831540615353, {68: [0, 14024, 0, 2954361304], 500: [0, 8789, 0, 3232249154], 196: [0, 24261, 459, 3612804849], 132: [0, 18080, 0, 2954368472], 133: [0, 11477, 0, 3232255618], 134: [0, 23271, 1393, 3611072895]})
+VERIFIED sample /home/cx-li23/p4-final/docs/experiments/2026-12-16-host/runs/session1/end.json
+RESTORE_PID 138664
+Subscribe attempt #1
+Subscribe response received 0
+Binding with p4_name hpcc_int
+Binding with p4_name hpcc_int successful!!
+Received hpcc_int on GetForwarding on client 15321, device 0
+VERIFIED baseline /home/cx-li23/p4-final/docs/experiments/2026-12-16-host/runs/session1/after.json
+BASELINE_RESTORED 138664

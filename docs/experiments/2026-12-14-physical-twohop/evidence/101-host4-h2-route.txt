@@ -1,0 +1,26 @@
+Subscribe attempt #1
+Subscribe response received 0
+Binding with p4_name hpcc_int
+Binding with p4_name hpcc_int successful!!
+Received hpcc_int on GetForwarding on client 14210, device 0
+BASELINE {132: ('BF_SPEED_10G', 'BF_FEC_TYP_NONE', True, '9/0', True, 'BF_LPBK_NONE'), 133: ('BF_SPEED_10G', 'BF_FEC_TYP_NONE', True, '9/1', True, 'BF_LPBK_NONE'), 134: ('BF_SPEED_10G', 'BF_FEC_TYP_NONE', True, '9/2', True, 'BF_LPBK_NONE')}
+SPARE second=1 up=0
+SPARE second=2 up=1
+SPARE second=3 up=1
+SPARE second=4 up=1
+CARRIER_ONLY peer unknown
+current ports {132: (True, 'BF_SPEED_10G'), 133: (True, 'BF_SPEED_10G'), 134: (True, 'BF_SPEED_10G'), 135: (True, 'BF_SPEED_10G')}
+plan ti_get_port_info {'ig_md.egress_port': {'value': 135}} SwitchIngress.ai_get_port_info {'port_ip': 3232261377, 'port_mac': 154066456485636}
+plan ti_set_dst_mac {'hdr.ipv4.dst_ip': {'value': 3232261380}} SwitchIngress.ai_set_dst_mac {'dst_mac': 2199023255556}
+plan ti_ipv4_lpm {'hdr.ipv4.dst_ip': {'value': 3232261380, 'prefix_len': 32}} SwitchIngress.ai_ipv4_forward {'egress_port': 135}
+STAT phase=before epoch=1797263844 dev=132 rx_ok=23819 tx_ok=45712
+STAT phase=before epoch=1797263844 dev=133 rx_ok=31432 tx_ok=20896
+STAT phase=before epoch=1797263844 dev=135 rx_ok=4 tx_ok=0
+TEMPORARY_ROUTING_READY 192.168.101.4
+STAT phase=after epoch=1797263889 dev=132 rx_ok=23821 tx_ok=45714
+STAT phase=after epoch=1797263889 dev=133 rx_ok=31442 tx_ok=20906
+STAT phase=after epoch=1797263889 dev=135 rx_ok=13 tx_ok=8
+restored ti_ipv4_lpm
+restored ti_set_dst_mac
+restored ti_get_port_info
+RESTORED [132, 133, 134]

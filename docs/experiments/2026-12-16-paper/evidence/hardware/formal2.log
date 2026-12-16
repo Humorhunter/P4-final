@@ -1,0 +1,23 @@
+VERIFIED all 6 host pairs with TTL 62, same plans and binary
+Subscribe attempt #1
+Subscribe response received 0
+Binding with p4_name perf630
+Binding with p4_name perf630 successful!!
+Received perf630 on GetForwarding on client 16453, device 0
+START 2026-12-16T08:10:21 r297-2 alltoall WebSearch 55 2 hpcc
+FAIL r297-2 Traceback (most recent call last):
+  File "campaign.py", line 171, in main
+    result=run(g,b,meter,link,row,folder)
+  File "campaign.py", line 138, in run
+    delivered=validate(row,desc,archive,shape)
+  File "campaign.py", line 54, in validate
+    require(m['rc']==desc[h]['rc']==0,'host %d: '%h+f['run.log'][-360:])
+  File "/home/cx-li23/p4-final/docs/experiments/2026-12-16-paper/control.py", line 23, in require
+    raise RuntimeError(message)
+RuntimeError: host 1: READY host=1 flows=200 rcvbuf=425984 start=1797408621.534029
+QUEUE enabled=1 peak_batches=256 full_polls=1413 pending=0
+IO recv_calls=196070 rx=389798 ack_calls=87647 ack_sent=233599 data_in=233599 tx_calls=157653 blocked=203
+DONE failures=0 invalid=0 send_errors=200 runtime=3.830436
+
+
+SAVED 644 of 645
