@@ -1,0 +1,205 @@
+{
+  "profile": {
+    "68": {
+      "port": 68,
+      "pipe": 0,
+      "pg": 17,
+      "q": 0,
+      "dst": 1,
+      "hop": 1,
+      "want": 4000000,
+      "readback": {
+        "max_burst_size": 9216,
+        "max_rate": 4003124,
+        "min_burst_size": 16384,
+        "min_rate": 0,
+        "provisioning": "UPPER",
+        "unit": "BPS",
+        "action_name": null,
+        "is_default_entry": false
+      },
+      "cfg": {
+        "dwrr_weight": 1023,
+        "max_priority": "LOW",
+        "max_rate_enable": true,
+        "min_priority": "LOW",
+        "min_rate_enable": false,
+        "scheduling_enable": true,
+        "action_name": null,
+        "is_default_entry": false
+      },
+      "capacity_Bps": 500390500,
+      "code": 1,
+      "node": 4097,
+      "crossing": false
+    },
+    "500": {
+      "port": 68,
+      "pipe": 0,
+      "pg": 17,
+      "q": 1,
+      "dst": 2,
+      "hop": 1,
+      "want": 4000000,
+      "readback": {
+        "max_burst_size": 9216,
+        "max_rate": 4003124,
+        "min_burst_size": 16384,
+        "min_rate": 0,
+        "provisioning": "UPPER",
+        "unit": "BPS",
+        "action_name": null,
+        "is_default_entry": false
+      },
+      "cfg": {
+        "dwrr_weight": 1023,
+        "max_priority": "LOW",
+        "max_rate_enable": true,
+        "min_priority": "LOW",
+        "min_rate_enable": false,
+        "scheduling_enable": true,
+        "action_name": null,
+        "is_default_entry": false
+      },
+      "capacity_Bps": 500390500,
+      "code": 1,
+      "node": 4098,
+      "crossing": false
+    },
+    "196": {
+      "port": 196,
+      "pipe": 1,
+      "pg": 17,
+      "q": 0,
+      "dst": 3,
+      "hop": 1,
+      "want": 4000000,
+      "readback": {
+        "max_burst_size": 9216,
+        "max_rate": 4003124,
+        "min_burst_size": 16384,
+        "min_rate": 0,
+        "provisioning": "UPPER",
+        "unit": "BPS",
+        "action_name": null,
+        "is_default_entry": false
+      },
+      "cfg": {
+        "dwrr_weight": 1023,
+        "max_priority": "LOW",
+        "max_rate_enable": true,
+        "min_priority": "LOW",
+        "min_rate_enable": false,
+        "scheduling_enable": true,
+        "action_name": null,
+        "is_default_entry": false
+      },
+      "capacity_Bps": 500390500,
+      "code": 1,
+      "node": 4099,
+      "crossing": false
+    },
+    "132": {
+      "port": 132,
+      "pipe": 1,
+      "pg": 1,
+      "q": 0,
+      "dst": 1,
+      "hop": 2,
+      "want": 2000000,
+      "readback": {
+        "max_burst_size": 9216,
+        "max_rate": 2001562,
+        "min_burst_size": 16384,
+        "min_rate": 0,
+        "provisioning": "UPPER",
+        "unit": "BPS",
+        "action_name": null,
+        "is_default_entry": false
+      },
+      "cfg": {
+        "dwrr_weight": 1023,
+        "max_priority": "LOW",
+        "max_rate_enable": true,
+        "min_priority": "LOW",
+        "min_rate_enable": false,
+        "scheduling_enable": true,
+        "action_name": null,
+        "is_default_entry": false
+      },
+      "capacity_Bps": 250195250,
+      "code": 2,
+      "node": 12304,
+      "crossing": false
+    },
+    "133": {
+      "port": 133,
+      "pipe": 1,
+      "pg": 1,
+      "q": 8,
+      "dst": 2,
+      "hop": 2,
+      "want": 2000000,
+      "readback": {
+        "max_burst_size": 9216,
+        "max_rate": 2001562,
+        "min_burst_size": 16384,
+        "min_rate": 0,
+        "provisioning": "UPPER",
+        "unit": "BPS",
+        "action_name": null,
+        "is_default_entry": false
+      },
+      "cfg": {
+        "dwrr_weight": 1023,
+        "max_priority": "LOW",
+        "max_rate_enable": true,
+        "min_priority": "LOW",
+        "min_rate_enable": false,
+        "scheduling_enable": true,
+        "action_name": null,
+        "is_default_entry": false
+      },
+      "capacity_Bps": 250195250,
+      "code": 2,
+      "node": 12320,
+      "crossing": false
+    },
+    "134": {
+      "port": 134,
+      "pipe": 1,
+      "pg": 1,
+      "q": 16,
+      "dst": 3,
+      "hop": 2,
+      "want": 2000000,
+      "readback": {
+        "max_burst_size": 9216,
+        "max_rate": 2001562,
+        "min_burst_size": 16384,
+        "min_rate": 0,
+        "provisioning": "UPPER",
+        "unit": "BPS",
+        "action_name": null,
+        "is_default_entry": false
+      },
+      "cfg": {
+        "dwrr_weight": 1023,
+        "max_priority": "LOW",
+        "max_rate_enable": true,
+        "min_priority": "LOW",
+        "min_rate_enable": false,
+        "scheduling_enable": true,
+        "action_name": null,
+        "is_default_entry": false
+      },
+      "capacity_Bps": 250195250,
+      "code": 2,
+      "node": 12336,
+      "crossing": false
+    }
+  },
+  "token": 1797405807206346325,
+  "src": 1,
+  "dst": 3
+}

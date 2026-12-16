@@ -1,0 +1,13 @@
+{
+  "bytes": 202173269040,
+  "cdf": 180000,
+  "complete": true,
+  "failed_attempts": 2,
+  "flows": 180345,
+  "matched": 215,
+  "max_gap_ms": 177.7815818786621,
+  "min_observations": 1,
+  "pending": [],
+  "queue_rows": 318390,
+  "rounds": 645
+}

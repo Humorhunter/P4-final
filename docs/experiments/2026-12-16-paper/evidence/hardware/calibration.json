@@ -1,0 +1,29 @@
+{
+  "rtt_us": 240,
+  "pairs": {
+    "12": {
+      "log": "PING 192.168.2.2 (192.168.2.2) 56(84) bytes of data.\n\n--- 192.168.2.2 ping statistics ---\n41 packets transmitted, 41 received, 0% packet loss, time 840ms\nrtt min/avg/max/mdev = 0.189/0.216/0.253/0.013 ms\n",
+      "avg_us": 216.0
+    },
+    "13": {
+      "log": "PING 192.168.3.2 (192.168.3.2) 56(84) bytes of data.\n\n--- 192.168.3.2 ping statistics ---\n41 packets transmitted, 41 received, 0% packet loss, time 840ms\nrtt min/avg/max/mdev = 0.148/0.203/0.231/0.010 ms\n",
+      "avg_us": 203.0
+    },
+    "21": {
+      "log": "PING 192.168.1.2 (192.168.1.2) 56(84) bytes of data.\n\n--- 192.168.1.2 ping statistics ---\n41 packets transmitted, 41 received, 0% packet loss, time 839ms\nrtt min/avg/max/mdev = 0.186/0.206/0.233/0.011 ms\n",
+      "avg_us": 206.0
+    },
+    "23": {
+      "log": "PING 192.168.3.2 (192.168.3.2) 56(84) bytes of data.\n\n--- 192.168.3.2 ping statistics ---\n41 packets transmitted, 41 received, 0% packet loss, time 840ms\nrtt min/avg/max/mdev = 0.142/0.200/0.228/0.010 ms\n",
+      "avg_us": 200.0
+    },
+    "31": {
+      "log": "PING 192.168.1.2 (192.168.1.2) 56(84) bytes of data.\n\n--- 192.168.1.2 ping statistics ---\n41 packets transmitted, 41 received, 0% packet loss, time 840ms\nrtt min/avg/max/mdev = 0.145/0.205/0.389/0.031 ms\n",
+      "avg_us": 205.0
+    },
+    "32": {
+      "log": "PING 192.168.2.2 (192.168.2.2) 56(84) bytes of data.\n\n--- 192.168.2.2 ping statistics ---\n41 packets transmitted, 41 received, 0% packet loss, time 839ms\nrtt min/avg/max/mdev = 0.138/0.202/0.218/0.010 ms\n",
+      "avg_us": 202.0
+    }
+  }
+}

@@ -1,0 +1,15 @@
+Subscribe attempt #1
+Subscribe response received 0
+Binding with p4_name perf630
+Binding with p4_name perf630 successful!!
+Received perf630 on GetForwarding on client 16211, device 0
+Traceback (most recent call last):
+  File "wire.py", line 80, in <module>
+    main(p.parse_args().run)
+  File "wire.py", line 53, in main
+    sizes(link,src,dst,token)
+  File "wire.py", line 21, in sizes
+    n=link.json(h,'probe','done')
+  File "/home/cx-li23/p4-final/docs/experiments/2026-12-16-paper/link.py", line 77, in json
+    if 'error' in result:
+TypeError: argument of type 'bool' is not iterable

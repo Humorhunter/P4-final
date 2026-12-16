@@ -1,0 +1,5 @@
+order,mode,algorithm,sniffer_drops,data,NotECT,ECT0,ECT1,CE,acks,ECE,peak_196,peak_134
+1,first,cubic,0,6555,6555,0,0,0,4109,0,23997,124
+2,first,dctcp,0,23761,0,18755,0,5006,16034,4310,1140,96
+3,second,cubic,0,8141,8141,0,0,0,3882,0,1612,23621
+4,second,dctcp,0,19616,0,15562,0,4054,10715,3040,247,1026
